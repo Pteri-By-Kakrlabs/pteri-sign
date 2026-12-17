@@ -1,0 +1,24 @@
+name: Release Pteri.Sdk (NuGet)
+
+# Publishes packages/dotnet to nuget.org when a tag like dotnet-v0.1.0 is pushed.
+# Requires the NUGET_API_KEY secret.
+on:
+  push:
+    tags: ['dotnet-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet test packages/dotnet/Pteri.Sdk.sln -c Release
+      - run: dotnet pack packages/dotnet/src/Pteri.Sdk/Pteri.Sdk.csproj -c Release -o out
+      - run: dotnet nuget push "out/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}

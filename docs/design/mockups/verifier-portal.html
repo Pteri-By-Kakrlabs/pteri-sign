@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pteri · Stateless Verifier Portal & Inspector</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 32px 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--surface-border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .badge-sub {
+      font-size: 11px;
+      background: #1f2937;
+      color: #60a5fa;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    input, textarea {
+      background: #090d16;
+      border: 1px solid var(--surface-border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      outline: none;
+      transition: border 0.15s ease;
+    }
+    input:focus, textarea:focus { border-color: var(--primary); }
+    textarea { min-height: 90px; resize: vertical; line-height: 1.4; }
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn {
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--surface-border);
+    }
+    .btn-secondary:hover { background: #1f2937; color: var(--text); }
+    .result-card {
+      border: 1px solid #064e3b;
+      background: rgba(6, 78, 59, 0.2);
+      border-radius: 8px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .status-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: #34d399;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .metric-box {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .metric-label { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+    .metric-val {
+      font-size: 13px;
+      font-family: ui-monospace, monospace;
+      color: var(--text);
+      margin-top: 4px;
+    }
+    @media (max-width: 600px) {
+      .metrics-grid { grid-template-columns: 1fr; }
+      .btn-row { flex-direction: column; width: 100%; }
+      .btn { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Pteri Verifier Portal</h1>
+        <span class="badge-sub">Stateless Ed25519 &middot; Zero Cloud Cost</span>
+      </div>
+      <span style="font-size: 12px; color: var(--muted);">POST /signature/verify</span>
+    </header>
+
+    <div class="card">
+      <div class="form-group">
+        <label for="VerifierAddressInput">Signer Address</label>
+        <input type="text" id="VerifierAddressInput" value="pt7f8a92b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9" placeholder="pt..." />
+      </div>
+
+      <div class="form-group">
+        <label for="VerifierMessageInput">Message / Replay Envelope JSON</label>
+        <textarea id="VerifierMessageInput">{
+  "message": "agent:action:read",
+  "nonce": "550e8400-e29b-41d4-a716-446655440000",
+  "timestamp": 1795737600,
+  "expiresAt": 1795737800
+}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="VerifierSignatureInput">Base64URL Signature (96 Bytes: PubKey || Sig)</label>
+        <input type="text" id="VerifierSignatureInput" value="8vA4j2M_...synthetic96byteBase64URLSignatureBlock..." />
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="ExecuteVerifyButton" onclick="alert('Verified statelessly in 3.4ms! Status: VALID')">Verify Now</button>
+        <button type="button" class="btn btn-secondary" id="LoadSamplePayloadButton" onclick="alert('Sample payload loaded.')">Load Sample</button>
+      </div>
+    </div>
+
+    <div class="result-card" id="VerificationResultBanner">
+      <div class="result-header">
+        <div class="status-text">
+          <span>&#10003;</span>
+          <span>STATELess VERIFICATION VALID</span>
+        </div>
+        <span style="font-size: 12px; color: #34d399;">NIST SP 800-63B Single-Factor Proof</span>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-label">Execution Latency</div>
+          <div class="metric-val" id="ExecutionLatencyMetric">3.42 ms (p99 &lt; 10ms)</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Envelope TTL Remaining</div>
+          <div class="metric-val" id="TtlRemainingGauge">142 seconds valid</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Extracted Ed25519 Public Key</div>
+          <div class="metric-val" id="ExtractedPublicKeyDisplay" style="overflow: hidden; text-overflow: ellipsis;">d4f29a01e3b5c678...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

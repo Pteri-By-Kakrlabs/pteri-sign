@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pteri · Identity & Policy Management Console</title>
+  <style>
+    :root {
+      --bg-base: #0b0f19;
+      --surface: #131b2e;
+      --surface-border: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: var(--bg-base);
+      color: var(--text-main);
+      padding: 32px 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .wrapper {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--surface-border);
+    }
+    .title-area h1 { font-size: 22px; font-weight: 700; }
+    .title-area p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    .badge-keychain { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-path { background: #1e293b; color: #93c5fd; }
+    .info-box {
+      background: #090d16;
+      border: 1px solid var(--surface-border);
+      border-radius: 6px;
+      padding: 12px;
+    }
+    .info-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+    .info-val {
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      color: #38bdf8;
+      margin-top: 4px;
+      word-break: break-all;
+    }
+    textarea, input {
+      background: #090d16;
+      border: 1px solid var(--surface-border);
+      border-radius: 6px;
+      padding: 10px;
+      color: var(--text-main);
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      outline: none;
+    }
+    textarea { min-height: 120px; line-height: 1.4; }
+    .btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      align-self: flex-start;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: transparent; border: 1px solid var(--surface-border); color: var(--text-muted); }
+    .btn-secondary:hover { background: #1e293b; color: var(--text-main); }
+    .test-result-box {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #34d399;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    @media (max-width: 768px) {
+      .grid-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="top-bar">
+      <div class="title-area">
+        <h1>Pteri Identity &amp; Policy Console</h1>
+        <p>Local OS Keychain &middot; MCP Policy Gate &middot; Coin Type 7337</p>
+      </div>
+      <span class="badge badge-keychain" id="KeychainStatusBadge">OS Keychain Active</span>
+    </div>
+
+    <div class="grid-layout">
+      <!-- Left Column: Identity Management -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Active Signing Identity</span>
+          <span class="badge badge-path" id="DerivationPathBadge">m/44'/7337'/0'/0/0</span>
+        </div>
+
+        <div class="info-box">
+          <div class="info-label">Active Public Address</div>
+          <div class="info-val" id="ActiveAddressDisplay">pt7f8a92b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9</div>
+        </div>
+
+        <div class="info-box">
+          <div class="info-label">Storage Security</div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+            Private seeds securely locked in native host OS credential manager. Plaintext environment variables prohibited.
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-secondary" id="RefreshIdentityButton" onclick="alert('Identity refreshed from OS Keychain.')">Refresh Identity</button>
+      </div>
+
+      <!-- Right Column: Regex Policy Gate -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>MCP Action Policy Editor</span>
+          <span style="font-size: 11px; color: var(--text-muted);">allowedPatterns</span>
+        </div>
+
+        <textarea id="PolicyEditorTextarea">[
+  "^agent:action:(read|list)$",
+  "^transfer:0x[a-fA-F0-9]{40}:limit:50$",
+  "^attest:job:[a-zA-Z0-9_-]+:status:(success|failed)$"
+]</textarea>
+
+        <button type="button" class="btn btn-primary" id="SavePolicyButton" onclick="alert('Policy configuration saved to ~/.pteri/policy.json')">Save Policy</button>
+
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px; border-top: 1px solid var(--surface-border); padding-top: 12px;">
+          <label style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 600;">Policy Tester</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="TestPayloadInput" value="agent:action:read" style="flex: 1;" />
+            <button type="button" class="btn btn-secondary" id="TestRegexMatchButton" onclick="testPattern()">Test</button>
+          </div>
+          <div class="test-result-box" id="RegexMatchResultLabel">
+            <span>Status: MATCHED</span>
+            <span style="font-size: 11px;">Rule: ^agent:action:(read|list)$</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function testPattern() {
+      const val = document.getElementById('TestPayloadInput').value;
+      const res = document.getElementById('RegexMatchResultLabel');
+      if (val.startsWith('agent:action:read') || val.startsWith('agent:action:list')) {
+        res.innerHTML = '<span>Status: MATCHED</span><span style="font-size: 11px;">Rule: ^agent:action:(read|list)$</span>';
+        res.style.borderColor = 'rgba(16, 185, 129, 0.3)';
+        res.style.color = '#34d399';
+      } else {
+        res.innerHTML = '<span>Status: BLOCKED (ACTION_DISALLOWED)</span><span style="font-size: 11px;">No rule matched</span>';
+        res.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+        res.style.color = '#f87171';
+      }
+    }
+  </script>
+</body>
+</html>

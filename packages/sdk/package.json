@@ -1,0 +1,63 @@
+{
+  "name": "@pteri/sdk",
+  "version": "0.1.1",
+  "description": "Local-first Ed25519 message signing, verification and replay-protected envelopes for humans and AI agents. Zero dependencies, runs anywhere WebCrypto does.",
+  "license": "Apache-2.0",
+  "author": "Joseph",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test \"test/*.test.mjs\" \"test/*.test.cjs\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "keywords": [
+    "ed25519",
+    "signature",
+    "sign-message",
+    "verify-message",
+    "bip39",
+    "slip-0010",
+    "attestation",
+    "replay-protection",
+    "ai-agents",
+    "mcp",
+    "webcrypto"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/pteri-sign.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": "https://github.com/OWNER/pteri-sign/issues",
+  "homepage": "https://github.com/OWNER/pteri-sign/tree/main/packages/sdk#readme",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

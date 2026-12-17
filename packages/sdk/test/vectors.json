@@ -1,0 +1,255 @@
+{
+  "description": "Pteri signing compatibility vectors (generated from the reference node:crypto implementation). Any Pteri implementation must reproduce these exactly.",
+  "messagePrefix": "Pteri Signed Message:\n",
+  "coinType": 7337,
+  "mnemonicWallets": [
+    {
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "passphrase": "",
+      "account": 0,
+      "index": 0,
+      "path": "m/44'/7337'/0'/0'/0'",
+      "privateKey": "716f04948f8cf69c9f41789d16f60a80a4a9644828ea015b70325760cf8bc0ce",
+      "publicKey": "6a8a1a8fbf5f9186a336e1bc6b3748c495af17b612dce394880463df3a34eb2f",
+      "address": "ptb9f7e89cbc1ddc25ebb301586f53ab931a229bb9",
+      "signatures": [
+        {
+          "message": "hello pteri",
+          "signature": "aooaj79fkYajNuG8azdIxJWvF7YS3OOUiARj3zo06y-rxhFeOxCox5J1prnoqVNQtB6yuZuxBnRpbLPmGyRUmePgtmV_MZtWxKLB6ocXjvyeQnPbf3g5oNofeVP1G8wG"
+        },
+        {
+          "message": "",
+          "signature": "aooaj79fkYajNuG8azdIxJWvF7YS3OOUiARj3zo06y-h4KyMYCXX6cIcWatG19iJXLiV6cdYtIne0LjjodITLfmcSVWiA4S2OfFgsUxLpahK63Tsf3rQ9z4Quc-S7IcJ"
+        },
+        {
+          "message": "I approve invoice #42 for $1,000",
+          "signature": "aooaj79fkYajNuG8azdIxJWvF7YS3OOUiARj3zo06y-lMRBe525jzjRvIlZE5LGNqDp75vaV3D6Q1K71-UHTGEP2RhHQuJjVfgz-8wNmJPrIdlWUOBcHZQmKyP-fhR4B"
+        },
+        {
+          "message": "unicode: ünïcödé ✓ 日本語",
+          "signature": "aooaj79fkYajNuG8azdIxJWvF7YS3OOUiARj3zo06y_BnZ8MMOnad_JgVPH0a22N0Sqiq5POYEDZ4W9M9sL4bhQzxeMCOQHVZ09Pf6KP6PwZ8BlGhVjnypS22E9dmGID"
+        },
+        {
+          "message": "line1\nline2\r\n\ttab",
+          "signature": "aooaj79fkYajNuG8azdIxJWvF7YS3OOUiARj3zo06y8WhOMhz9_qXRJ59Ll8h7WUdl3Ow02GgVwQzwE09BUpQ6ABqrcdidO-3RHDms8Pg52laGfoayTRHHqw7xHkC-cD"
+        }
+      ]
+    },
+    {
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "passphrase": "",
+      "account": 0,
+      "index": 1,
+      "path": "m/44'/7337'/0'/0'/1'",
+      "privateKey": "6740d0bc5bd041d7dd0b6205f43ac628eed0282f0a24ac8f6e33b53e70619729",
+      "publicKey": "e26587b05b9483ff1c6ecb1e3e62ae650feec919858caeae16f5f267a7c6e444",
+      "address": "pt2012fab36c0de22de47c2db20bde4c29bd8c5340",
+      "signatures": [
+        {
+          "message": "hello pteri",
+          "signature": "4mWHsFuUg_8cbssePmKuZQ_uyRmFjK6uFvXyZ6fG5ESjkKdKkYoY4rlptPLCeH_qPTskB8OixMKrdAAA1mcJ0wUV6vwqqOj8Zczx0QY2EGv27HrEFMqxn4vyUZvN75oG"
+        },
+        {
+          "message": "",
+          "signature": "4mWHsFuUg_8cbssePmKuZQ_uyRmFjK6uFvXyZ6fG5ERhfdwaLfpfIBlNPaSGSte_0AZrgHY3EVRkP97PEBsWZzFr-I132A2wYo60BjrCh5d-gSOS-qrunRFCFxcJgdMB"
+        },
+        {
+          "message": "I approve invoice #42 for $1,000",
+          "signature": "4mWHsFuUg_8cbssePmKuZQ_uyRmFjK6uFvXyZ6fG5EQY0N6iFeBgXfMmBAHeCyJCDiHZrW361PgVSgX8OvNAAGGOzeFr_3Jok4u-Uozt6GZWyeOebRz9hAuZVeyRIfsC"
+        },
+        {
+          "message": "unicode: ünïcödé ✓ 日本語",
+          "signature": "4mWHsFuUg_8cbssePmKuZQ_uyRmFjK6uFvXyZ6fG5ERLnFC23ZQp_FXCaqAaXm4bh7lgxPWZvP-P0FeD-SGuKBkNjw1maGx4F7GD7uMNQwfm27aVixPJ-ncwVnVwu6cA"
+        },
+        {
+          "message": "line1\nline2\r\n\ttab",
+          "signature": "4mWHsFuUg_8cbssePmKuZQ_uyRmFjK6uFvXyZ6fG5ETHBQuZw7Af_MG4ZiSvYF46cyF7ypD_mDwt--p5MPelwPZTw7GYgtnFvcRj1_a3DjL7jDfGnb1-9VCWN0TAH0wM"
+        }
+      ]
+    },
+    {
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "passphrase": "TREZOR",
+      "account": 0,
+      "index": 0,
+      "path": "m/44'/7337'/0'/0'/0'",
+      "privateKey": "b716359c18974c73333297a8cd7bbbe9e4dbc80cfc926b84fbd860f5b6ee1b2b",
+      "publicKey": "4a68ff65364e8e9bf7b43df57cfcfc43ab426c705eb7a0ead6541293ed59dc92",
+      "address": "pt765d159861a717ed18604f5d06c5e88f34bbc8e4",
+      "signatures": [
+        {
+          "message": "hello pteri",
+          "signature": "Smj_ZTZOjpv3tD31fPz8Q6tCbHBet6Dq1lQSk-1Z3JJg21ZgM152BUJYy9t-DjUBoZ0Ig2-X_ix-2z7Iz4FJKVFhLnM7Z_kmoNaMpta6iMtK1SZ0WLlwkDwrXmv5K1gO"
+        },
+        {
+          "message": "",
+          "signature": "Smj_ZTZOjpv3tD31fPz8Q6tCbHBet6Dq1lQSk-1Z3JIxAo9fEKzF214kt08HYimR96cpV4pGAokyeH7TziwRPnopVzY3SrGqRkPWNPCXb6xFCpU_DS9Y4Lsoil1aj2QC"
+        },
+        {
+          "message": "I approve invoice #42 for $1,000",
+          "signature": "Smj_ZTZOjpv3tD31fPz8Q6tCbHBet6Dq1lQSk-1Z3JJJmkT5nmCF1fTr5mRXGRXLLGtp1IspoaGiZC_7nwHoqfS88quCazOhdcLnSPkzNQYB9jfR5RR8Lr8E-hxGvO8B"
+        },
+        {
+          "message": "unicode: ünïcödé ✓ 日本語",
+          "signature": "Smj_ZTZOjpv3tD31fPz8Q6tCbHBet6Dq1lQSk-1Z3JKN6Tf4pPH1xlFk33_Yw1mvkTRKR_kviQBuwOl26d8YAOZZp6O4oyNAJgHvKei--W5ca-0NacYVIpIgwh9X7j4A"
+        },
+        {
+          "message": "line1\nline2\r\n\ttab",
+          "signature": "Smj_ZTZOjpv3tD31fPz8Q6tCbHBet6Dq1lQSk-1Z3JLqTl_qLBuqjcTZABnnJ2SJzwS-dUpW1uP57ZcwLRmmE-Xk2ZhLoZ_LMqAkMZAV5r--WtZMG-m5vLBoMq6hLpYF"
+        }
+      ]
+    },
+    {
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "passphrase": "pässphräse 🔑",
+      "account": 2,
+      "index": 5,
+      "path": "m/44'/7337'/2'/0'/5'",
+      "privateKey": "c9e0760fcfb679f3b4788de60b02819f4ad4b7bf15fd39292aaedfac12c4fd76",
+      "publicKey": "46ca8681fd7b65c3adfbbbf5ccd864f1a2337230cbd002824f57a2485bc7a237",
+      "address": "pt561e38d55f5c22614aeaecef709a458a63151f46",
+      "signatures": [
+        {
+          "message": "hello pteri",
+          "signature": "RsqGgf17ZcOt-7v1zNhk8aIzcjDL0AKCT1eiSFvHojeuJBpzLhHt3ZjvnByMe01lem8IrsNfyQNFOiTrgOQOdAO96WF3fFg-XpgrdI15ILvqpt2CKeJztpd1q6gB16wO"
+        },
+        {
+          "message": "",
+          "signature": "RsqGgf17ZcOt-7v1zNhk8aIzcjDL0AKCT1eiSFvHojdJ-gMukO7yQXXs5DxS8Al_P-KBrHnvS0TaMBmcbY-JgOMvBk9V9_9E0SxBymrY0AL_pQldmoIF-Ik8A4qbF_0P"
+        },
+        {
+          "message": "I approve invoice #42 for $1,000",
+          "signature": "RsqGgf17ZcOt-7v1zNhk8aIzcjDL0AKCT1eiSFvHojc0KL1_udYnGm8QCn-AtP5jVDZJhwTuHBw49ZlQTR8vTBaz9hGNbX6Qp64cpV6G8jvILmgTK4kuKM5QF6yc9wkN"
+        },
+        {
+          "message": "unicode: ünïcödé ✓ 日本語",
+          "signature": "RsqGgf17ZcOt-7v1zNhk8aIzcjDL0AKCT1eiSFvHoje5ZKycIj1dfCFF0_jVecfsKgLgwKKacDNSGBxcR9WOkWfMZ73xUS4WD76baT73vU3QdN5ifP9K4_pOWuJMznwO"
+        },
+        {
+          "message": "line1\nline2\r\n\ttab",
+          "signature": "RsqGgf17ZcOt-7v1zNhk8aIzcjDL0AKCT1eiSFvHojdklsjC70s7RK9guZzo_cVQaAspYjQkfKXn9l9kE6ajPk5DwJRfdjXm7_NvZTyr6UtM_S0fdN9Ic4nj-GnEFKUP"
+        }
+      ]
+    },
+    {
+      "mnemonic": "legal winner thank year wave sausage worth useful legal winner thank yellow",
+      "passphrase": "",
+      "account": 0,
+      "index": 0,
+      "path": "m/44'/7337'/0'/0'/0'",
+      "privateKey": "dd799d88dee2c90fe329a2b998c578673c3f9a57d25f50576ed181a409eb35a9",
+      "publicKey": "d7a4b4f45941ec7340354197f3948d13bd533182f24b8eb62321364194aafd8d",
+      "address": "pt3f0ecd9bc9a254aefdf1e760de1635808db2d906",
+      "signatures": [
+        {
+          "message": "hello pteri",
+          "signature": "16S09FlB7HNANUGX85SNE71TMYLyS462IyE2QZSq_Y3S_hXAbnjUMXiJgri_puN2iVk2jas87CMfBjr6YYiMmfpXoeSurtTmZgRhrQxbNvtZfmnvnfzNipbW6dxVf30D"
+        },
+        {
+          "message": "",
+          "signature": "16S09FlB7HNANUGX85SNE71TMYLyS462IyE2QZSq_Y2SqOUAQOLo0rYvQpsQDWRUqsyHPBEtdc8gSFkJwoR8Hrmaj7xiCDpxIkcFrRvw-v95lEFJvx1o6OBgz5uChSEM"
+        },
+        {
+          "message": "I approve invoice #42 for $1,000",
+          "signature": "16S09FlB7HNANUGX85SNE71TMYLyS462IyE2QZSq_Y1SPA0Gh82wn43SwnXMEt4HT6eghgBLrfp9xJMY3xwj-s6UDm5xjIvkUe-6AIKglUAURDV_24JovFdGlVq_MPcO"
+        },
+        {
+          "message": "unicode: ünïcödé ✓ 日本語",
+          "signature": "16S09FlB7HNANUGX85SNE71TMYLyS462IyE2QZSq_Y1qb5uMSzXagi0XIPGWsQZVP8VgY-tmEQH0JO-9DXZuAydb49xbTmC6ote_pqb_7SaBSmp4fXMXqE2gLy4w5cUN"
+        },
+        {
+          "message": "line1\nline2\r\n\ttab",
+          "signature": "16S09FlB7HNANUGX85SNE71TMYLyS462IyE2QZSq_Y0dywCMcnP4GX-8n5-EBpYj9UzLyqOwCnYzMYwAU0m_S6RrJBaFU03Iz_0ArpNgF3w4bqwtA1gC0WgX1y1WtNYH"
+        }
+      ]
+    },
+    {
+      "mnemonic": "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo vote",
+      "passphrase": "x",
+      "account": 1,
+      "index": 2147483647,
+      "path": "m/44'/7337'/1'/0'/2147483647'",
+      "privateKey": "77ab123ce00463200e668d86a3f4c7a4d8cb03d33c158653a8ee38017a0ead85",
+      "publicKey": "f4267fac70d9aa6adb80edd1e1b78bd1c5c1310830a1c7b1b6229c8f3320d9a0",
+      "address": "pte5f48b3c550066f006b82b55cead9d672ec6ce16",
+      "signatures": [
+        {
+          "message": "hello pteri",
+          "signature": "9CZ_rHDZqmrbgO3R4beL0cXBMQgwocextiKcjzMg2aD2VTXO31CmIKpEkmSAERIWViPDZ2aXdma_aU-X2-IqErFsavbPBN3QQregpJ-VqsJPXf7cBzwGASAEdp2w3TkP"
+        },
+        {
+          "message": "",
+          "signature": "9CZ_rHDZqmrbgO3R4beL0cXBMQgwocextiKcjzMg2aCNB1-Oc3_n0LTY9vrQxtSkhr6NadGCM4jyVRT0AwWl_ygp5aKPujLWo6f-u4ANQV1iVzYp8-7QC7b3w1R1szEA"
+        },
+        {
+          "message": "I approve invoice #42 for $1,000",
+          "signature": "9CZ_rHDZqmrbgO3R4beL0cXBMQgwocextiKcjzMg2aAEhxVotrc8nEoXTMC0axME6NmZGt_GMr4y0dY-1uJx-luFfoY-f68OOMLSOxhJrWYmEBri_1npIDOphCQUVykI"
+        },
+        {
+          "message": "unicode: ünïcödé ✓ 日本語",
+          "signature": "9CZ_rHDZqmrbgO3R4beL0cXBMQgwocextiKcjzMg2aDYdVhRMdwsvhdkRD3-lPBQatiUMx9YNvR8skRJD1I19k5cgxVNiY1euPGKEQo0SFV0eySo-Up8VO0oIHKnqKEL"
+        },
+        {
+          "message": "line1\nline2\r\n\ttab",
+          "signature": "9CZ_rHDZqmrbgO3R4beL0cXBMQgwocextiKcjzMg2aCs00W9y8Wt_JXd0RutGlMUVZhOxBMX7xlnliTfQ98VqpbNpUCy_OMWkekIJqCWg8Q8qxa6Dk5_JPclZjYS38AM"
+        }
+      ]
+    }
+  ],
+  "privateKeyWallets": [
+    {
+      "privateKey": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+      "publicKey": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+      "address": "pt21fe31dfa154a261626bf854046fd2271b7bed4b",
+      "signatures": [
+        {
+          "message": "hello pteri",
+          "signature": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURr8Al3cr8HHsJyix9HMbmXAGcp7mISapRZ_K1r6r1bCM3lcmVfam5xjI-7qrTy5JsIEwqRA9LbHddhN9OB39koG"
+        },
+        {
+          "message": "",
+          "signature": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURqcojhw0xow2hlwJDS34bkg1B1N8CHNC0RhUbHtZhsIs46nmkAcLvSPiueDvjblVFcw-P4LIbAHCmEy1rv5nJIP"
+        },
+        {
+          "message": "I approve invoice #42 for $1,000",
+          "signature": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURp_6AdjLY1hckyXD4ymnYALw-9APS7RVR0cio0Ta6nPVToxlbv_c4xrcD2USjpzictwY_PGzct1jCCTADbHTaIK"
+        },
+        {
+          "message": "unicode: ünïcödé ✓ 日本語",
+          "signature": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURqjrt9lutiq0f4LvxloyYj3_w45uWfOvu4vN5OzaDo9o7Llg_LEl-zcuCQR2hbXrVsfMKGff1KChNJTDfBnThYP"
+        },
+        {
+          "message": "line1\nline2\r\n\ttab",
+          "signature": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURruaKfHQdsEo60qqnga2HLlCFqxBSm4H1c9aMQZ9yCRc-o7Su8D0HIKCdQAwm8hrwEGjmXcALv0Ax-NVXgrplwE"
+        }
+      ]
+    },
+    {
+      "privateKey": "0000000000000000000000000000000000000000000000000000000000000001",
+      "publicKey": "4cb5abf6ad79fbf5abbccafcc269d85cd2651ed4b885b5869f241aedf0a5ba29",
+      "address": "pt4a67330b803d5c88757afb9328615344a89c4983",
+      "signatures": [
+        {
+          "message": "hello pteri",
+          "signature": "TLWr9q15-_WrvMr8wmnYXNJlHtS4hbWGnyQa7fCluilrA3IO7JSkZ5BSkABF1KMh6BTvZNogFX9rdvIYdkLJnX2VjfxFYRf6H3UXS-U1yZ6VadtWmm9aEYLw4sbhJbYO"
+        },
+        {
+          "message": "",
+          "signature": "TLWr9q15-_WrvMr8wmnYXNJlHtS4hbWGnyQa7fCluilXJKWdwqdvpkV-dr-4SH_66wU8qBsauIoS1OREeH33GvEHDFe9fmb5GggjEgtqAenwuIzLv4rXg5SjpKun8aAO"
+        },
+        {
+          "message": "I approve invoice #42 for $1,000",
+          "signature": "TLWr9q15-_WrvMr8wmnYXNJlHtS4hbWGnyQa7fCluil2IwL141yrqbeL4JBzAXcbrTAMgFvZd81vYK3Pfo5bapkFhA2DSE_ZuJva50qDjyZLNxcakWDrD6ai3EvTfMQH"
+        },
+        {
+          "message": "unicode: ünïcödé ✓ 日本語",
+          "signature": "TLWr9q15-_WrvMr8wmnYXNJlHtS4hbWGnyQa7fCluinyMRzuhViT4yhhbuztNvz_PqcJ0HPMUeeUUaqRNUX68UUzgu1DrxtI0kPn0mikjRqFj6tHDh1lJ1vpSzGEsH8J"
+        },
+        {
+          "message": "line1\nline2\r\n\ttab",
+          "signature": "TLWr9q15-_WrvMr8wmnYXNJlHtS4hbWGnyQa7fCluinb-JPzNrhuprGbFi7h4A2yCCmRAwLoKV-wQlr5z2UT-n8aRsD8Z4Q1kKmU6pPb5zu54qx8x4QcHMjnQqz_s8YN"
+        }
+      ]
+    }
+  ]
+}

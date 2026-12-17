@@ -1,0 +1,25 @@
+Commercial Software License
+Copyright (c) 2026 Kakr Labs / Pteri Authors. All Rights Reserved.
+
+NOTICE OF DUAL-LICENSING SEGREGATION:
+
+1. OPEN-SOURCE PACKAGES:
+   The client-side libraries and tools located in the following directories:
+     - packages/sdk/
+     - packages/cli/
+     - packages/mcp/
+   are open source software licensed under the Apache License, Version 2.0 (the "Apache License").
+   You may obtain a copy of the Apache License at http://www.apache.org/licenses/LICENSE-2.0 or
+   in each individual package directory.
+
+2. PROPRIETARY COMPONENTS:
+   All other components of this repository, including without limitation:
+     - The verification API server (pteri-sign/src/)
+     - The cloud infrastructure, deployment configurations, and Terraform modules (infra/)
+     - Application design, specifications, and architecture documents (docs/)
+   are proprietary, confidential, and commercial property of Kakr Labs.
+
+   No license, express or implied, by estoppel or otherwise, to any intellectual property rights
+   in the proprietary components is granted herein. Unauthorized copying, modification, distribution,
+   reverse engineering, or deployment of the proprietary components without express written
+   authorization from Kakr Labs is strictly prohibited.

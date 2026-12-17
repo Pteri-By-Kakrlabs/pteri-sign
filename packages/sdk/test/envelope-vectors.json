@@ -1,0 +1,94 @@
+{
+  "description": "Pteri envelope vectors (docs/SPEC.md §4), generated with node:crypto independently of @pteri/sdk. Every implementation must produce the same canonical string and signature, and accept each signed envelope at verifyAt.",
+  "envelopePrefix": "Pteri Signed Envelope:\n",
+  "cases": [
+    {
+      "name": "simple",
+      "privateKey": "716f04948f8cf69c9f41789d16f60a80a4a9644828ea015b70325760cf8bc0ce",
+      "verifyAt": 1765000001000,
+      "canonical": "{\"v\":1,\"audience\":\"api.example.com\",\"nonce\":\"vector_nonce_0000_AbC-_9\",\"timestamp\":1765000000000,\"expiresAt\":1765000060000,\"payload\":\"{\\\"action\\\":\\\"transfer\\\",\\\"amount\\\":5}\"}",
+      "signed": {
+        "envelope": {
+          "v": 1,
+          "audience": "api.example.com",
+          "nonce": "vector_nonce_0000_AbC-_9",
+          "timestamp": 1765000000000,
+          "expiresAt": 1765000060000,
+          "payload": "{\"action\":\"transfer\",\"amount\":5}"
+        },
+        "address": "ptb9f7e89cbc1ddc25ebb301586f53ab931a229bb9",
+        "signature": "aooaj79fkYajNuG8azdIxJWvF7YS3OOUiARj3zo06y_G1B25vV4-Xb_n5lGGJMb_NQtRDqeHOGhtIRzBSPEGddCev-GswMuul0__Yc-7D5DRij4TVYzi-W0VFAdAUlsJ"
+      }
+    },
+    {
+      "name": "no audience",
+      "privateKey": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+      "verifyAt": 1765000001001,
+      "canonical": "{\"v\":1,\"nonce\":\"vector_nonce_0001_AbC-_9\",\"timestamp\":1765000000001,\"expiresAt\":1765000061001,\"payload\":\"hello\"}",
+      "signed": {
+        "envelope": {
+          "v": 1,
+          "nonce": "vector_nonce_0001_AbC-_9",
+          "timestamp": 1765000000001,
+          "expiresAt": 1765000061001,
+          "payload": "hello"
+        },
+        "address": "pt21fe31dfa154a261626bf854046fd2271b7bed4b",
+        "signature": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURpQAYmRJrpIbZ7dMLPLazaI4cLXMuiI3Gs7byIhC9lTH23y6gcjk3FODIvbSdEqY5DbJBBroq6rD_jdFstqv_MO"
+      }
+    },
+    {
+      "name": "empty payload",
+      "privateKey": "716f04948f8cf69c9f41789d16f60a80a4a9644828ea015b70325760cf8bc0ce",
+      "verifyAt": 1765000001002,
+      "canonical": "{\"v\":1,\"audience\":\"svc\",\"nonce\":\"vector_nonce_0002_AbC-_9\",\"timestamp\":1765000000002,\"expiresAt\":1765000062002,\"payload\":\"\"}",
+      "signed": {
+        "envelope": {
+          "v": 1,
+          "audience": "svc",
+          "nonce": "vector_nonce_0002_AbC-_9",
+          "timestamp": 1765000000002,
+          "expiresAt": 1765000062002,
+          "payload": ""
+        },
+        "address": "ptb9f7e89cbc1ddc25ebb301586f53ab931a229bb9",
+        "signature": "aooaj79fkYajNuG8azdIxJWvF7YS3OOUiARj3zo06y_Xcy1KKneU2rgcHnVK1RjTw2xFTJpvjoHzU6W2OOL5l6XYeyiwi1rrgqi1jQtw5FjGo_QHHOYbqxOOdbFZ9P8M"
+      }
+    },
+    {
+      "name": "escapes",
+      "privateKey": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+      "verifyAt": 1765000001003,
+      "canonical": "{\"v\":1,\"nonce\":\"vector_nonce_0003_AbC-_9\",\"timestamp\":1765000000003,\"expiresAt\":1765000063003,\"payload\":\"quote \\\" backslash \\\\ slash / tab \\t newline \\n cr \\r bs \\b ff \\f nul \\u0000 us \\u001f del \u007f\"}",
+      "signed": {
+        "envelope": {
+          "v": 1,
+          "nonce": "vector_nonce_0003_AbC-_9",
+          "timestamp": 1765000000003,
+          "expiresAt": 1765000063003,
+          "payload": "quote \" backslash \\ slash / tab \t newline \n cr \r bs \b ff \f nul \u0000 us \u001f del \u007f"
+        },
+        "address": "pt21fe31dfa154a261626bf854046fd2271b7bed4b",
+        "signature": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURqGSSONIL67v6Bz5ri8h89tKt6j3PCtPuZR5tjWkE2uGllElUE-zbnoyA3uMS-8dILeCnjP7XN4sMkl8z1wnkII"
+      }
+    },
+    {
+      "name": "unicode",
+      "privateKey": "716f04948f8cf69c9f41789d16f60a80a4a9644828ea015b70325760cf8bc0ce",
+      "verifyAt": 1765000001004,
+      "canonical": "{\"v\":1,\"audience\":\"äudience ✓\",\"nonce\":\"vector_nonce_0004_AbC-_9\",\"timestamp\":1765000000004,\"expiresAt\":1765000064004,\"payload\":\"ünïcödé ✓ 日本語 🔑     <script>&\"}",
+      "signed": {
+        "envelope": {
+          "v": 1,
+          "audience": "äudience ✓",
+          "nonce": "vector_nonce_0004_AbC-_9",
+          "timestamp": 1765000000004,
+          "expiresAt": 1765000064004,
+          "payload": "ünïcödé ✓ 日本語 🔑     <script>&"
+        },
+        "address": "ptb9f7e89cbc1ddc25ebb301586f53ab931a229bb9",
+        "signature": "aooaj79fkYajNuG8azdIxJWvF7YS3OOUiARj3zo06y8CQZEN2YPiJkrrj2spj8GFDHQh3gWWOhRD5Ol1pCgdf2W3pp63VLenpm_Scy4svxfzW79mtNJXI_ocFpvwviMP"
+      }
+    }
+  ]
+}

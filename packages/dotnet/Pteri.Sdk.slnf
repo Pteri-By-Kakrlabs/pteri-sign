@@ -1,0 +1,8 @@
+{
+  "solution": {
+    "path": "Pteri.Sdk.sln",
+    "projects": [
+      "src\\Pteri.Sdk\\Pteri.Sdk.csproj"
+    ]
+  }
+}

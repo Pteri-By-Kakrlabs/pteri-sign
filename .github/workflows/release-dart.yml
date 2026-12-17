@@ -1,0 +1,16 @@
+name: Release pteri_sdk (pub.dev)
+
+# Publishes packages/dart to pub.dev when a tag like dart-v0.1.0 is pushed.
+# One-time setup on pub.dev: package admin -> Automated publishing -> GitHub Actions,
+# repository OWNER/pteri-sign, tag pattern "dart-v{{version}}".
+on:
+  push:
+    tags: ['dart-v[0-9]+.[0-9]+.[0-9]+*']
+
+jobs:
+  publish:
+    permissions:
+      id-token: write
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      working-directory: packages/dart
