@@ -193,7 +193,7 @@ With a bundler such as Vite or webpack, install from npm and `import` as usual. 
 
 ```html
 <script type="module">
-  import { PteriSigner } from 'https://cdn.jsdelivr.net/npm/@pteri/sdk@0.1.1/dist/esm/index.js';
+  import { PteriSigner } from 'https://cdn.jsdelivr.net/npm/@pteri/sdk@0.1.2/dist/esm/index.js';
   const signer = await PteriSigner.generate();
   document.body.textContent = signer.address;
 </script>
