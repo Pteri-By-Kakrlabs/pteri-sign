@@ -27,7 +27,7 @@
   "keywords": ["pteri", "ed25519", "cli", "wallet", "sign-message", "bip39"],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/pteri-sign.git",
+    "url": "git+https://github.com/Pteri-By-Kakrlabs/pteri-sign.git",
     "directory": "packages/cli"
   },
   "publishConfig": {

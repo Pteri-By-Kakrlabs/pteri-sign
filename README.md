@@ -17,6 +17,9 @@ agents. Litecoin `signmessage` / `verifymessage` style, without a blockchain.
 | [`@pteri/mcp`](packages/mcp) | npm | `pteri-mcp` Model Context Protocol server for AI assistants |
 | this folder | none | Verify-only HTTP API (NestJS + Swagger) |
 
+**New here?** Each guide has step-by-step setup for Windows, macOS and Linux:
+[type commands in a terminal](packages/cli/README.md) · [use it in your code](packages/sdk/README.md) · [connect an AI assistant](packages/mcp/README.md).
+
 All SDKs pass the same shared vectors in [`packages/sdk/test`](packages/sdk/test).
 
 ```ts
@@ -87,9 +90,9 @@ npm run start:prod                    # production (after build)
 | `SWAGGER` | | `on` enables Swagger (including production); `off` disables it |
 | `SWAGGER_USER` | | Basic Auth username for Swagger; required when enabled |
 | `SWAGGER_PASSWORD` | | Basic Auth password for Swagger; required when enabled |
+| `PTERI_AUDIENCE` | | If set, `/signature/verify-envelope` only accepts envelopes addressed to this audience |
 
 Values can be set in a `.env` file in the project root (gitignored); it is loaded automatically at startup.
-| `PTERI_AUDIENCE` | | If set, `/signature/verify-envelope` only accepts envelopes addressed to this audience |
 
 No wallet keys or seed phrases are needed. The server is verify-only.
 

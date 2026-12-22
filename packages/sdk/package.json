@@ -51,11 +51,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/pteri-sign.git",
+    "url": "git+https://github.com/Pteri-By-Kakrlabs/pteri-sign.git",
     "directory": "packages/sdk"
   },
-  "bugs": "https://github.com/OWNER/pteri-sign/issues",
-  "homepage": "https://github.com/OWNER/pteri-sign/tree/main/packages/sdk#readme",
+  "bugs": "https://github.com/Pteri-By-Kakrlabs/pteri-sign/issues",
+  "homepage": "https://github.com/Pteri-By-Kakrlabs/pteri-sign/tree/main/packages/sdk#readme",
   "publishConfig": {
     "access": "public",
     "provenance": true

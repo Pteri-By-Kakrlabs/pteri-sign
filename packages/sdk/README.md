@@ -1,154 +1,516 @@
 # @pteri/sdk
 
-Local-first message signing for humans and AI agents. Ed25519 signatures,
-BIP39 seed-phrase wallets, and replay-protected envelopes, with **zero
-dependencies**. Runs anywhere WebCrypto does: Node 20+, Deno, Bun, Cloudflare
-Workers and modern browsers.
+Sign messages and verify signatures in JavaScript and TypeScript. Works in **Node.js,
+browsers, Deno, Bun and Cloudflare Workers**, on **Windows, macOS and Linux**, with
+zero dependencies.
 
-```bash
-npm install @pteri/sdk
-```
+- **Sign:** prove that a person, server or AI agent approved an exact piece of text.
+- **Verify:** check it anywhere, with no account, database or network request.
+- **Envelopes:** signatures that expire in 5 minutes or less and can be limited to one use.
 
-- **Users own their keys.** Wallets are created on the device. No server ever sees a private key.
-- **Anyone can verify** with just an address, a message and a signature. No database, no network.
-- **Replay protection built in.** Envelopes add a nonce and a validity window of at most 5 minutes.
+**Contents:** [Where do I run this?](#where-do-i-run-this) · [Quick start](#quick-start) ·
+[Which function?](#which-function-do-i-need) · [Recipes](#recipes) ·
+[Protect an API](#protect-an-api-with-envelopes) · [API reference](#api-reference) ·
+[Runtime support](#runtime-support) · [Troubleshooting](#troubleshooting) ·
+[Signature format](#signature-format)
+
+### Is this the right package?
+
+| I want to… | Use |
+|---|---|
+| Sign or verify inside my JavaScript/TypeScript app | **`@pteri/sdk`** (this page) |
+| Sign or verify by typing commands | [`@pteri/cli`](https://www.npmjs.com/package/@pteri/cli) |
+| Let Claude, Cursor or another AI assistant verify or sign | [`@pteri/mcp`](https://www.npmjs.com/package/@pteri/mcp) |
+
+---
+
+## Where do I run this?
+
+This is a **library**: you import it in your own code. It has no command of its own.
+
+| Part | Where it belongs |
+|---|---|
+| **Signing** | Wherever the key's owner is: the user's device, or your agent or server if it signs as itself |
+| **Verifying** | Anywhere, usually your server. It needs no secrets. |
+
+Do not send a user's seed phrase to your server. Send only the address, message and signature.
+
+### Words used on this page
+
+| Word | Meaning | Share it? |
+|---|---|---|
+| **Seed phrase** (mnemonic) | 12 or 24 words that *are* the wallet | **Never** |
+| **Private key** | Signs messages; made from the seed phrase | **Never** |
+| **Address** | Public identity: `pt` + 40 characters | Yes |
+| **Signature** | 128 characters proving that an address signed a message | Yes |
+| **Envelope** | A signed message with an expiry time and a unique ID | Yes, with its intended recipient |
+
+---
 
 ## Quick start
 
-```ts
+You need **Node.js 20 or newer** (22 or 24 recommended). Check with `node --version`.
+The commands are the same on Windows, macOS and Linux.
+
+**1. Create a project**
+
+```sh
+mkdir pteri-demo
+cd pteri-demo
+npm init -y
+npm install @pteri/sdk
+```
+
+In PowerShell, if you see "running scripts is disabled", type `npm.cmd` instead of `npm`.
+
+**2. Create a file called `demo.mjs`** (the `.mjs` ending matters)
+
+```js
 import { generateMnemonic, PteriSigner, verifyMessage } from '@pteri/sdk';
 
-const phrase = await generateMnemonic();               // 24 words; store offline
-const signer = await PteriSigner.fromMnemonic(phrase); // private key is non-extractable
+// Create a wallet. In a real app, show the phrase to the user once so they can write it down.
+const phrase = await generateMnemonic();
+const signer = await PteriSigner.fromMnemonic(phrase);
+console.log('address:  ', signer.address);
 
-const signature = await signer.signMessage('I approve invoice #42');
+// Sign
+const message = 'I approve invoice #42';
+const signature = await signer.signMessage(message);
+console.log('signature:', signature);
 
-// Anywhere else, with no key and no network:
-await verifyMessage(signer.address, 'I approve invoice #42', signature); // true
+// Verify: needs only the address, message and signature
+console.log('original: ', await verifyMessage(signer.address, message, signature));
+console.log('changed:  ', await verifyMessage(signer.address, 'I approve invoice #43', signature));
 ```
 
-## Replay-protected envelopes
+**3. Run it**
 
-A plain signature can be captured and presented again. For actions (an agent
-calling an API, approving a payment), sign an envelope instead:
+```sh
+node demo.mjs
+```
+
+```text
+address:   pt…
+signature: …
+original:  true
+changed:   false
+```
+
+> **Always use `await`.** `verifyMessage` returns a Promise, and a Promise counts as
+> true. `if (verifyMessage(…))` without `await` accepts **every** signature.
+
+---
+
+## Which function do I need?
+
+| I want to… | Use |
+|---|---|
+| Create a new wallet | `generateMnemonic()`, then `PteriSigner.fromMnemonic()` |
+| Load an existing wallet | `PteriSigner.fromMnemonic(phrase)` |
+| Make a temporary key for tests | `PteriSigner.generate()` |
+| Prove someone agreed to a text, with no expiry | `signer.signMessage()` and `verifyMessage()` |
+| Authorise an **action** (API call, payment, deploy) | `signEnvelope()` and `verifyEnvelope()` |
+| Accept each request only once | `verifyEnvelope()` with a `nonceStore` |
+| Check that text looks like an address | `isAddress(text)` |
+
+---
+
+## Recipes
+
+### Load a wallet from an environment variable
+
+```js
+import { PteriSigner } from '@pteri/sdk';
+
+if (!process.env.PTERI_MNEMONIC) throw new Error('Set PTERI_MNEMONIC first');
+const signer = await PteriSigner.fromMnemonic(process.env.PTERI_MNEMONIC);
+console.log(signer.address);
+```
+
+For development, put it in a `.env` file, add `.env` to `.gitignore`, and run
+`node --env-file=.env app.mjs`. This is the same in every shell:
+
+```dotenv
+PTERI_MNEMONIC="word1 word2 word3 …"
+```
+
+The SDK never reads environment variables itself. You pass the phrase in.
+
+### Several addresses from one seed phrase
+
+```js
+const first = await PteriSigner.fromMnemonic(phrase, { index: 0 });
+const second = await PteriSigner.fromMnemonic(phrase, { index: 1 });
+const extra = await PteriSigner.fromMnemonic(phrase, { passphrase: 'my extra secret' });
+```
+
+These are three unrelated addresses. A wrong passphrase gives a different address, not an error.
+
+### Check a phrase the user typed
+
+```js
+import { isValidMnemonic } from '@pteri/sdk';
+
+if (!(await isValidMnemonic(input))) showError('Check the words and their order.');
+```
+
+### Sign an object
+
+Sign text, and send that **same text**. Building the JSON again can change it and break the signature.
+
+```js
+const message = JSON.stringify({ invoice: 42, approved: true });
+const signature = await signer.signMessage(message);
+// send { address: signer.address, message, signature }
+```
+
+### Sign a file
+
+```js
+import { readFile } from 'node:fs/promises';
+
+const signature = await signer.signMessage(await readFile('contract.pdf'));
+```
+
+`signMessage` and `verifyMessage` accept text or bytes (`Uint8Array`, including Node's `Buffer`).
+
+### CommonJS (`require`)
+
+```js
+const { PteriSigner, verifyMessage } = require('@pteri/sdk');
+
+async function main() {
+  const signer = await PteriSigner.generate();
+  const signature = await signer.signMessage('hello');
+  console.log(await verifyMessage(signer.address, 'hello', signature)); // true
+}
+main();
+```
+
+### Browser
+
+With a bundler such as Vite or webpack, install from npm and `import` as usual. Without one:
+
+```html
+<script type="module">
+  import { PteriSigner } from 'https://cdn.jsdelivr.net/npm/@pteri/sdk@0.1.1/dist/esm/index.js';
+  const signer = await PteriSigner.generate();
+  document.body.textContent = signer.address;
+</script>
+```
+
+The page must be on `https://` or `http://localhost`. Opening the file directly
+(`file://`) or using plain `http://` may not work.
+
+### TypeScript
+
+Types are included. In `tsconfig.json`, use `"module": "NodeNext"` for Node, or
+`"module": "ESNext"` with `"moduleResolution": "Bundler"` for bundlers.
 
 ```ts
-import { MemoryNonceStore, PteriSigner, signEnvelope, verifyEnvelope } from '@pteri/sdk';
+import { verifyEnvelope, type VerifyEnvelopeResult } from '@pteri/sdk';
 
-// Agent side
+const result: VerifyEnvelopeResult = await verifyEnvelope(input);
+if (result.valid) result.envelope.payload; // string
+else result.reason;                        // 'EXPIRED' | 'BAD_SIGNATURE' | …
+```
+
+---
+
+## Protect an API with envelopes
+
+A plain signature never expires, so someone who copies it can send it again. An
+envelope has a short lifetime, can name the service it is for, and has a unique ID (a
+*nonce*) so your server can reject repeats.
+
+This is a complete example. Install Express with `npm install express`.
+
+**`server.mjs`**
+
+```js
+import express from 'express';
+import { MemoryNonceStore, verifyEnvelope } from '@pteri/sdk';
+
+// The addresses allowed to call this API
+const ALLOWED = new Set((process.env.ALLOWED_ADDRESSES ?? '').split(','));
+const nonceStore = new MemoryNonceStore(); // create once, not once per request
+
+const app = express();
+app.use(express.json());
+
+app.post('/do', async (req, res) => {
+  const result = await verifyEnvelope(req.body, { audience: 'api.example.com', nonceStore });
+  if (!result.valid) return res.status(401).json({ error: result.reason });
+
+  // A valid signature says WHO is asking. You decide whether they are ALLOWED.
+  if (!ALLOWED.has(result.signer)) return res.status(403).json({ error: 'NOT_ALLOWED' });
+
+  const action = JSON.parse(result.envelope.payload);
+  res.json({ ok: true, action });
+});
+
+app.listen(3000, () => console.log('http://localhost:3000'));
+```
+
+**`client.mjs`**
+
+```js
+import { PteriSigner, signEnvelope } from '@pteri/sdk';
+
+const signer = await PteriSigner.fromMnemonic(process.env.PTERI_MNEMONIC);
 const signed = await signEnvelope(signer, JSON.stringify({ action: 'transfer', amount: 5 }), {
-  ttlMs: 60_000,               // default 60 s, max 300 s
-  audience: 'api.example.com', // optional: only valid for this verifier
+  audience: 'api.example.com', // must match the server
+  ttlMs: 60_000,               // 60 seconds
 });
-await fetch('https://api.example.com/do', { method: 'POST', body: JSON.stringify(signed) });
 
-// Server side
-const nonces = new MemoryNonceStore(); // one per process; see "Nonce stores" for clusters
-const result = await verifyEnvelope(await req.json(), {
-  audience: 'api.example.com',
-  nonceStore: nonces,
-});
-if (!result.valid) return new Response(result.reason, { status: 401 }); // e.g. EXPIRED, REPLAYED
-const action = JSON.parse(result.envelope.payload);
+const send = async () => {
+  const res = await fetch('http://localhost:3000/do', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(signed),
+  });
+  console.log(res.status, await res.json());
+};
+await send(); // 200 { ok: true, action: { action: 'transfer', amount: 5 } }
+await send(); // 401 { error: 'REPLAYED' }
 ```
 
-`verifyEnvelope` never throws. It checks structure, TTL, the time window (±30 s
-clock skew by default), audience, expected signer, the signature and, if you
-pass a store, that the nonce is new. Reason codes: `MALFORMED`,
-`UNSUPPORTED_VERSION`, `TTL_TOO_LONG`, `NOT_YET_VALID`, `EXPIRED`,
-`AUDIENCE_MISMATCH`, `ADDRESS_MISMATCH`, `BAD_SIGNATURE`, `REPLAYED`,
-`NONCE_STORE_ERROR`.
+**Run it.** Create a `.env` file. This is a public test wallet, so never use it for anything real:
 
-### Nonce stores
+```dotenv
+PTERI_MNEMONIC="abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+ALLOWED_ADDRESSES=ptb9f7e89cbc1ddc25ebb301586f53ab931a229bb9
+```
 
-Without a store, verification is fully stateless: an envelope can be replayed
-only to its audience and only until it expires. To reject every duplicate, pass
-a `NonceStore`. `MemoryNonceStore` works for a single process. For several
-instances, implement the one-method interface over a shared store:
+Then use two terminals. In a real system, the server would not have the phrase.
 
-```ts
-import type { NonceStore } from '@pteri/sdk';
+```sh
+node --env-file=.env server.mjs
+```
 
-const redisNonces: NonceStore = {
+```sh
+node --env-file=.env client.mjs
+```
+
+### Checklist for your server
+
+- **Check who signed.** Anyone can create a wallet, so `valid: true` alone does not mean "allowed".
+- **Pass `audience`**, or an envelope made for another service is accepted.
+- **Pass `nonceStore`**, or the same envelope works repeatedly until it expires.
+- **Read `result.envelope.payload`**, not a separate unsigned copy of the data.
+
+### More than one server
+
+`MemoryNonceStore` remembers only within one process and forgets when it restarts. With
+several servers or serverless functions, share the memory. Example with the `redis` package:
+
+```js
+const nonceStore = {
+  // Return true if the key is new, false if it was seen before
   async checkAndSet(key, expiresAt, now) {
-    // SET key 1 PX ttl NX -> "OK" if new, null if seen
-    return (await redis.set(key, '1', { PX: Math.max(1, expiresAt - now), NX: true })) === 'OK';
+    const ttl = Math.max(1, Math.ceil(expiresAt - now));
+    return (await redis.set(key, '1', { PX: ttl, NX: true })) === 'OK';
   },
 };
 ```
 
-If the store throws, verification fails closed with `NONCE_STORE_ERROR`.
+The check and the save must be one atomic operation. If the store throws, the envelope
+is rejected with `NONCE_STORE_ERROR`.
 
-## API
+### Why an envelope was rejected
 
-All crypto functions are `async`.
+`verifyEnvelope` never throws. It returns `{ valid: false, reason, signer }`:
 
-### Wallets
+| `reason` | Meaning | What to do |
+|---|---|---|
+| `MALFORMED` | Not a complete signed envelope | Send the whole object from `signEnvelope`, as an object and not a string |
+| `UNSUPPORTED_VERSION` | Unknown envelope version | Update the SDK |
+| `TTL_TOO_LONG` | Lifetime is above the limit | Use a shorter `ttlMs` |
+| `NOT_YET_VALID` | Created in the future | Fix the clock on one of the computers |
+| `EXPIRED` | Too old | Sign a new one |
+| `AUDIENCE_MISMATCH` | Made for another service | Use the same `audience` on both sides |
+| `ADDRESS_MISMATCH` | Not the signer you required | Check the `address` option |
+| `BAD_SIGNATURE` | Changed after signing | Do not edit the envelope |
+| `REPLAYED` | Already used | Sign a new one for each request |
+| `NONCE_STORE_ERROR` | The nonce store failed or is full | Check your store |
+
+On failure, `signer` is the *claimed* address or `null`. Do not trust it.
+
+---
+
+## API reference
+
+Everything is imported from `@pteri/sdk`. Functions return a Promise unless marked *sync*.
+
+### `PteriSigner`
+
+The recommended way to sign. The private key cannot be read back out of it.
+
+| Create with | Notes |
+|---|---|
+| `PteriSigner.fromMnemonic(phrase, options?)` | Rejects if the phrase is invalid |
+| `PteriSigner.fromPrivateKey(key)` | 64 hex characters or 32 bytes |
+| `PteriSigner.generate()` | Random and temporary: it cannot be backed up |
+
+| Member | Type | Notes |
+|---|---|---|
+| `address` | string | `pt` + 40 hex characters |
+| `publicKey` | string | 64 hex characters |
+| `path` | string or undefined | Set when created from a phrase |
+| `signMessage(message)` | Promise of string | 128-character signature |
+
+**Wallet options**, all optional: `passphrase` (default `''`), `account` (default `0`), `index` (default `0`).
+
+### Messages
 
 | Function | Returns |
 |---|---|
-| `generateMnemonic(12 \| 24 = 24)` | New BIP39 seed phrase |
-| `isValidMnemonic(phrase)` | Words and checksum valid |
-| `walletFromMnemonic(phrase, { passphrase?, account?, index? })` | `{ privateKey, publicKey, address, path }` |
-| `generateWallet()` / `walletFromPrivateKey(hex \| bytes)` | `{ privateKey, publicKey, address }` (no seed phrase) |
-| `addressFromPublicKey(hex \| bytes)` | `"pt" + 40 hex` |
-| `isAddress(value)` | Sync format check |
-
-### Signing and verifying
-
-| Function | Notes |
-|---|---|
-| `PteriSigner.fromMnemonic(phrase, opts?)` / `.fromPrivateKey(key)` / `.generate()` | Holds a **non-extractable** WebCrypto key. Has `address`, `publicKey`, `path`, `signMessage()`. Preferred. |
-| `signMessage(privateKey, message)` | `message` is a string or `Uint8Array`. Returns a 128-char base64url signature. |
-| `verifyMessage(address, message, signature)` | `true`/`false`. Never throws. |
-| `signerAddress(signature)` | Address embedded in a signature, **unverified**. |
-| `parseSignature(signature)` | `{ publicKey, signature }` bytes, or `null`. |
+| `verifyMessage(address, message, signature)` | `true` or `false`. Never throws. |
+| `signMessage(privateKey, message)` | Signature. Prefer `PteriSigner`. |
+| `signerAddress(signature)` | Address inside a signature, **not verified**, or `null` |
+| `parseSignature(signature)` *sync* | `{ publicKey, signature }` as bytes, or `null` |
 
 ### Envelopes
 
-| Function | Notes |
+**`signEnvelope(signer, payload, options?)`** returns `{ envelope, address, signature }`,
+ready to send as JSON. `signer` is a `PteriSigner` or a private key. `payload` must be a string.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `ttlMs` | `60000` | Lifetime in **milliseconds**, 1 to 300000 |
+| `audience` | none | Service it is for, up to 256 characters |
+| `nonce` | random | Unique ID. Set it only in tests. |
+| `now` | current time | Clock in ms. Set it only in tests. |
+
+**`verifyEnvelope(signed, options?)`** returns `{ valid: true, envelope, signer }` or
+`{ valid: false, reason, signer }`.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `audience` | not checked | Require this exact audience |
+| `address` | not checked | Require this signer |
+| `nonceStore` | none | Accept each envelope only once |
+| `clockSkewMs` | `30000` | Allowed clock difference. Also extends acceptance past expiry. |
+| `maxTtlMs` | `300000` | Reject lifetimes longer than this |
+| `now` | current time | Clock in ms. Set it only in tests. |
+
+The verified `envelope` contains `v`, `payload`, `nonce`, `timestamp`, `expiresAt` and, if set, `audience`.
+
+**`new MemoryNonceStore(maxEntries = 100000)`** is a nonce store for one process. When full, it rejects new envelopes.
+
+**`createEnvelope(payload, options?)`**, **`canonicalizeEnvelope(envelope)`** and
+**`createNonce()`** (all *sync*) are the lower-level parts.
+
+### Wallets and seed phrases
+
+| Function | Returns |
 |---|---|
-| `signEnvelope(signer \| privateKey, payload, { ttlMs?, audience?, nonce?, now? })` | Returns `{ envelope, address, signature }` (plain JSON, send as-is). |
-| `verifyEnvelope(signed, { now?, maxTtlMs?, clockSkewMs?, audience?, address?, nonceStore? })` | `{ valid: true, envelope, signer }` or `{ valid: false, reason, signer }` |
-| `createEnvelope(payload, opts)` / `canonicalizeEnvelope(envelope)` | Lower-level building blocks |
-| `MemoryNonceStore(maxEntries = 100_000)` | In-process nonce store; fails closed when full |
+| `generateMnemonic(12 \| 24)` | New seed phrase, 24 words by default |
+| `isValidMnemonic(phrase)` | `true` or `false` |
+| `walletFromMnemonic(phrase, options?)` | `{ privateKey, publicKey, address, path }` |
+| `walletFromPrivateKey(key)` | `{ privateKey, publicKey, address }` |
+| `generateWallet()` | Same, with a new random key and no seed phrase |
+| `addressFromPublicKey(key)` | Address |
+| `isAddress(value)` *sync* | `true` for `pt` + 40 lower-case hex characters. Checks the format only. |
 
-### Low level
+The `wallet…` and `generateWallet` functions return the private key as text. Use `PteriSigner` unless you need that.
 
-`mnemonicToSeed`, `mnemonicToEntropy`, `entropyToMnemonic`,
-`slip10DeriveEd25519`, `hexToBytes`, `bytesToHex`, `bytesToBase64url`,
-`base64urlToBytes`, and the constants `PTERI_COIN_TYPE`, `MESSAGE_PREFIX`,
-`ENVELOPE_PREFIX`, `MAX_ENVELOPE_TTL_MS`.
+### Low-level helpers
 
-## Format
+- **Seed phrases:** `mnemonicToSeed`, `mnemonicToEntropy`, `entropyToMnemonic`, `normalizeMnemonic` *(sync)*
+- **Derivation:** `slip10DeriveEd25519`, `derivationPath` *(sync)*, `formatPath` *(sync)*
+- **Encoding** *(sync)*: `hexToBytes`, `bytesToHex`, `bytesToBase64url`, `base64urlToBytes`
+- **Constants:** `PTERI_COIN_TYPE`, `ADDRESS_PREFIX`, `MESSAGE_PREFIX`, `ENVELOPE_PREFIX`, `SIGNATURE_BYTES`, `ENVELOPE_VERSION`, `MAX_ENVELOPE_TTL_MS`, `DEFAULT_ENVELOPE_TTL_MS`, `DEFAULT_CLOCK_SKEW_MS`
+- **Types:** `Wallet`, `MnemonicWallet`, `DerivationOptions`, `MessageInput`, `ParsedSignature`, `Envelope`, `SignedEnvelope`, `CreateEnvelopeOptions`, `VerifyEnvelopeOptions`, `VerifyEnvelopeResult`, `EnvelopeErrorCode`, `NonceStore`
 
-```
-seed phrase + passphrase --BIP39--> seed --SLIP-0010 m/44'/7337'/a'/0'/i'--> Ed25519 key
-address   = "pt" + hex(SHA-256(publicKey))[0..40]
-signature = base64url(publicKey[32] || Ed25519(SHA-256("Pteri Signed Message:\n" + message))[64])
-```
-
-The full byte-level specification, including envelopes, is in
-[docs/SPEC.md](../../docs/SPEC.md). Compatibility vectors are in
-[test/vectors.json](test/vectors.json).
-
-Pteri wallets are **not** Bitcoin or Litecoin wallets: the same seed phrase gives
-different keys here.
+---
 
 ## Runtime support
 
-Requires `globalThis.crypto.subtle` with Ed25519: Node 20+, Deno 1.x+, Bun,
-Cloudflare Workers, Chrome 137+, Firefox 129+, Safari 17+. In browsers,
-WebCrypto is only available in secure contexts (HTTPS or localhost). ESM and
-CommonJS builds are included, with TypeScript types.
+| Runtime | Version |
+|---|---|
+| Node.js | 20 or newer (early 20.x releases print a harmless `ExperimentalWarning`) |
+| Deno, Bun, Cloudflare Workers | Current versions |
+| Chrome / Edge | 137 or newer |
+| Firefox | 129 or newer |
+| Safari | 17 or newer |
+| React Native | Not supported directly: it has no built-in WebCrypto |
+
+The runtime must provide WebCrypto (`crypto.subtle`) with Ed25519.
+
+---
+
+## Troubleshooting
+
+**`Cannot use import statement outside a module`**
+Name the file `.mjs`, or add `"type": "module"` to `package.json`, or use [`require`](#commonjs-require).
+
+**`Cannot find package '@pteri/sdk'`**
+Run `npm install @pteri/sdk` in the folder that holds your code. A global install (`-g`) does not work for libraries.
+
+**`@pteri/sdk needs WebCrypto`**
+Update Node to 20 or newer. In a browser, use `https://` or `http://localhost`.
+
+**Every signature is accepted**
+An `await` is missing before `verifyMessage`.
+
+**`verifyMessage` returns `false` unexpectedly**
+The message must be identical, including spaces, line endings (Windows `\r\n` or `\n`) and JSON
+key order. Also check the arguments are in the order address, message, signature.
+
+**In browsers, `verifyMessage` is always `false`**
+It returns `false` for any failure, including a browser without Ed25519. Check the [versions above](#runtime-support).
+
+**`Invalid BIP39 mnemonic (bad word or checksum)`**
+A word is wrong, missing or out of order. Extra spaces and capitals are fine.
+
+**`privateKey must be 32 bytes of hex`**
+You passed something else, perhaps a seed phrase. Use `PteriSigner.fromMnemonic()` for phrases.
+
+**`payload must be a string`**
+Wrap the object: `JSON.stringify(data)`.
+
+**`ttlMs must be an integer in 1..300000`**
+The value is in milliseconds, and the maximum is 5 minutes.
+
+---
+
+## Signature format
+
+You need this only to build a compatible implementation.
+
+```text
+seed       = BIP39(seed phrase, passphrase)
+privateKey = SLIP-0010 Ed25519 at m/44'/7337'/account'/0'/index'
+address    = "pt" + first 40 hex characters of SHA-256(publicKey)
+signature  = base64url( publicKey[32] + Ed25519( SHA-256(prefix + data) )[64] ), no padding
+```
+
+| | `prefix` | `data` |
+|---|---|---|
+| Message | `Pteri Signed Message:\n` | the message, UTF-8 |
+| Envelope | `Pteri Signed Envelope:\n` | the canonical envelope JSON |
+
+Canonical envelope JSON has no spaces and exactly this key order. `audience` is left out when not used:
+
+```text
+{"v":1,"audience":"…","nonce":"…","timestamp":…,"expiresAt":…,"payload":"…"}
+```
+
+**Test vector:** the phrase `abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about`
+at index 0 gives address `ptb9f7e89cbc1ddc25ebb301586f53ab931a229bb9`. Signing `I approve invoice #42` gives:
+
+```text
+aooaj79fkYajNuG8azdIxJWvF7YS3OOUiARj3zo06y8t2DnOsDLaj8uEohKwfmGry4GRpeCZPmcpDK9OcwUluJCvqetPYY2d_jqS8IMR2-yP0RqnnR4TtlcZVuZM3bAI
+```
+
+Pteri addresses do not match Bitcoin or Litecoin addresses made from the same seed phrase.
 
 ## Security
 
-- The crypto primitives are the platform's own WebCrypto implementation. The SDK
-  adds only encoding, BIP39 and SLIP-0010 glue, checked against the official test vectors.
-- Prefer `PteriSigner` over passing private-key strings: its key cannot be exported.
-- `signerAddress()` is informational. Trust only `verifyMessage()` / `verifyEnvelope()`.
-- Not yet independently audited. See [SECURITY.md](../../SECURITY.md) to report issues.
+- Cryptography comes from the runtime's own WebCrypto. The seed-phrase and key-derivation code is tested against the official BIP39 and SLIP-0010 vectors.
+- Prefer `PteriSigner` over passing private keys around as text.
+- This software has not had an independent security audit.
 
 ## License
 

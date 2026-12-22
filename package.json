@@ -33,6 +33,7 @@
     "pretest:e2e": "npm run build -w @pteri/sdk",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "test:all": "npm test && npm run test:e2e && npm run build:packages && npm run test:packages",
+    "demo": "node packages/sdk/examples/demo.mjs",
     "pteri": "node packages/cli/dist/index.js",
     "mcp": "node packages/mcp/dist/main.js"
   },
