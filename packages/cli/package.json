@@ -1,6 +1,6 @@
 {
   "name": "@pteri/cli",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "pteri: local wallet CLI for Pteri message signing, verification and replay-protected envelopes.",
   "license": "Apache-2.0",
   "author": "Joseph",
@@ -22,7 +22,7 @@
     "prepublishOnly": "npm run build && npm test"
   },
   "dependencies": {
-    "@pteri/sdk": "^0.1.1"
+    "@pteri/sdk": "^0.1.2"
   },
   "keywords": ["pteri", "ed25519", "cli", "wallet", "sign-message", "bip39"],
   "repository": {
