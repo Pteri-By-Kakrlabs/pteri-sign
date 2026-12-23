@@ -510,7 +510,6 @@ Pteri addresses do not match Bitcoin or Litecoin addresses made from the same se
 
 - Cryptography comes from the runtime's own WebCrypto. The seed-phrase and key-derivation code is tested against the official BIP39 and SLIP-0010 vectors.
 - Prefer `PteriSigner` over passing private keys around as text.
-- This software has not had an independent security audit.
 
 ## License
 

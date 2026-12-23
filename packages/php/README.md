@@ -380,7 +380,6 @@ Pteri addresses do not match Bitcoin or Litecoin addresses made from the same se
 
 - Signing uses PHP's own sodium extension.
 - `PteriSigner` hides the key from `var_dump()`, JSON and serialization.
-- This software has not had an independent security audit.
 
 ## License
 

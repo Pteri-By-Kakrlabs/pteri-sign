@@ -419,7 +419,6 @@ Check the index and `PTERI_PASSPHRASE`. Pteri addresses also never match Bitcoin
 
 - Anyone with your seed phrase can sign as you. Never paste it into a chat, website or issue.
 - Other programs running under your account may be able to read environment variables. Clear the phrase when you finish.
-- This software has not had an independent security audit.
 
 ## License
 

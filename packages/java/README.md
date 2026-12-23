@@ -375,7 +375,6 @@ Pteri addresses do not match Bitcoin or Litecoin addresses made from the same se
 
 - Signing uses [BouncyCastle](https://www.bouncycastle.org), the only dependency.
 - Keys are left out of `toString()`. Java cannot fully hide them from other code in the same process.
-- This software has not had an independent security audit.
 - Android has not been tested yet.
 
 ## License

@@ -371,10 +371,6 @@ runStdio(server); // stdout is reserved for the protocol: log with console.error
 `server.handle(message)` processes one JSON-RPC message without stdio, and
 `server.toolNames` lists the active tools. The package is ESM; TypeScript types are included.
 
-## Security
-
-This software has not had an independent security audit.
-
 ## License
 
 Apache-2.0

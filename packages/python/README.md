@@ -487,7 +487,6 @@ Pteri addresses do not match Bitcoin or Litecoin addresses made from the same se
 
 - Signing uses the [`cryptography`](https://cryptography.io) package (OpenSSL), the only dependency. Seed-phrase code is tested against the official BIP39 and SLIP-0010 vectors.
 - `PteriSigner` keeps the key out of printed output, attributes and pickles. Python cannot fully hide it from other code in the same process.
-- This software has not had an independent security audit.
 
 ## License
 

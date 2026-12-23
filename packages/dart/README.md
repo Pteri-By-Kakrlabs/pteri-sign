@@ -418,7 +418,6 @@ Pteri addresses do not match Bitcoin or Litecoin addresses made from the same se
 
 - Signing uses the [`cryptography`](https://pub.dev/packages/cryptography) package.
 - Dart cannot fully hide a key from other code in the same app.
-- This software has not had an independent security audit.
 
 ## License
 
