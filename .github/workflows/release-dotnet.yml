@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   publish:
@@ -19,6 +20,4 @@ jobs:
           dotnet-version: 8.0.x
       - run: dotnet test packages/dotnet/Pteri.Sdk.sln -c Release
       - run: dotnet pack packages/dotnet/src/Pteri.Sdk/Pteri.Sdk.csproj -c Release -o out
-      - run: dotnet nuget push "out/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
-        env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+      - run: dotnet nuget push "out/*.nupkg" --source https://api.nuget.org/v3/index.json --skip-duplicate
