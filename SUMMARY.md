@@ -2,7 +2,7 @@
 
 _Last updated: 17 Dec 2026_
 
-Pteri-Sign is a local, dependency-free tool for signing and verifying messages with Ed25519 keys, for people and AI agents. It is one repo (`pteri-sign`), licensed Apache-2.0, with SDKs for JavaScript, Flutter/Dart and .NET that share one format and one set of test vectors. The 140 JavaScript and API tests pass; the Dart and .NET test suites have not been run yet. Nothing is published yet.
+Pteri-Sign is a local, dependency-free tool for signing and verifying messages with Ed25519 keys, for people and AI agents. It is one repo (`pteri-sign`) whose SDKs and client tools in `packages/` are open source under Apache-2.0; everything else is proprietary (see `LICENSE`). It has SDKs for JavaScript, Python, Flutter/Dart and .NET that share one format and one set of test vectors. The 140 JavaScript and API tests pass; the Dart and .NET test suites have not been run yet. Nothing is published yet.
 
 ## What's in the repo
 

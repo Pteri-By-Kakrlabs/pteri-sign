@@ -1,0 +1,107 @@
+# Test any part of Pteri with only Docker installed. See TESTING.md.
+#
+#   docker compose -f compose.test.yaml run --rm python
+#
+# Your files are mounted read-only and copied inside the container, so nothing here changes.
+name: pteri-tests
+
+x-packages: &packages
+  - ./packages:/src/packages:ro
+
+services:
+  javascript: # SDK, CLI and MCP server
+    image: node:22
+    volumes:
+      - ./packages:/src/packages:ro
+      - ./package.json:/src/package.json:ro
+      - ./package-lock.json:/src/package-lock.json:ro
+    working_dir: /work
+    command:
+      - sh
+      - -c
+      - >-
+        tar -C /src --exclude=node_modules --exclude=dist -cf - . | tar -xf - &&
+        npm ci --no-audit --no-fund &&
+        npm run build:packages &&
+        npm run test:packages
+
+  python:
+    image: python:3.13
+    volumes: *packages
+    working_dir: /work
+    command:
+      - sh
+      - -c
+      - >-
+        mkdir sdk && cp -r /src/packages/sdk/test sdk/ &&
+        cp -r /src/packages/python . && cd python &&
+        pip install -q --root-user-action=ignore . pytest &&
+        python -m pytest
+
+  java:
+    image: maven:3.9-eclipse-temurin-17
+    volumes: *packages
+    working_dir: /work
+    command:
+      - sh
+      - -c
+      - >-
+        mkdir sdk && cp -r /src/packages/sdk/test sdk/ &&
+        cp -r /src/packages/java . && cd java && rm -rf target &&
+        mvn -B -ntp test
+
+  php:
+    image: composer:2
+    volumes: *packages
+    working_dir: /work
+    environment:
+      COMPOSER_ALLOW_SUPERUSER: '1'
+    command:
+      - sh
+      - -c
+      - >-
+        mkdir sdk && cp -r /src/packages/sdk/test sdk/ &&
+        cp -r /src/packages/php . && cd php && rm -rf vendor &&
+        composer install --no-interaction --no-progress &&
+        composer test
+
+  dart:
+    image: dart:stable
+    volumes: *packages
+    working_dir: /work
+    command:
+      - sh
+      - -c
+      - >-
+        mkdir sdk && cp -r /src/packages/sdk/test sdk/ &&
+        cp -r /src/packages/dart . && cd dart && rm -rf .dart_tool &&
+        dart pub get && dart analyze && dart test &&
+        dart run example/main.dart &&
+        (dart run example/server.dart & sleep 5 && dart run example/client.dart)
+
+  dart-package: # Checks that packages/dart is ready for pub.dev. Publishes nothing.
+    profiles: [package]
+    image: dart:stable
+    volumes: *packages
+    working_dir: /work
+    command:
+      - sh
+      - -c
+      - >-
+        cp -r /src/packages/dart . && cd dart && rm -rf .dart_tool &&
+        dart pub get && dart pub publish --dry-run
+
+  dotnet:
+    image: mcr.microsoft.com/dotnet/sdk:8.0
+    volumes: *packages
+    working_dir: /work
+    environment:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    command:
+      - sh
+      - -c
+      - >-
+        mkdir sdk && cp -r /src/packages/sdk/test sdk/ &&
+        cp -r /src/packages/dotnet . && cd dotnet && rm -rf src/*/bin src/*/obj tests/*/bin tests/*/obj &&
+        dotnet test Pteri.Sdk.sln -c Release

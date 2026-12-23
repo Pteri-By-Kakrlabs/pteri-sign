@@ -1,11 +1,10 @@
 name: pteri_sdk
 description: >-
-  Local-first Ed25519 message signing, verification and replay-protected
-  envelopes for humans and AI agents. Pure Dart, works in Flutter on iOS,
-  Android, web and desktop. Compatible with the Pteri JS and .NET SDKs.
+  Ed25519 message signing and verification, seed-phrase wallets and expiring,
+  replay-protected envelopes. Pure Dart for Flutter mobile, web and desktop.
 version: 0.1.0
-repository: https://github.com/OWNER/pteri-sign/tree/main/packages/dart
-issue_tracker: https://github.com/OWNER/pteri-sign/issues
+repository: https://github.com/Pteri-By-Kakrlabs/pteri-sign/tree/main/packages/dart
+issue_tracker: https://github.com/Pteri-By-Kakrlabs/pteri-sign/issues
 topics:
   - cryptography
   - ed25519

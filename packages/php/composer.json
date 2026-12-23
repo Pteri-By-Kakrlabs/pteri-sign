@@ -1,0 +1,27 @@
+{
+    "name": "pteri/sdk",
+    "description": "Local-first Ed25519 message signing, verification and replay-protected envelopes for humans and AI agents. Compatible with the other Pteri SDKs.",
+    "type": "library",
+    "license": "Apache-2.0",
+    "keywords": ["pteri", "ed25519", "signature", "sign-message", "verify-message", "bip39", "replay-protection", "ai-agents"],
+    "homepage": "https://github.com/Pteri-By-Kakrlabs/pteri-sign",
+    "authors": [{ "name": "Joseph" }],
+    "require": {
+        "php-64bit": ">=8.1",
+        "ext-hash": "*",
+        "ext-json": "*",
+        "ext-sodium": "*",
+        "symfony/polyfill-intl-normalizer": "^1.28"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5 || ^11.5 || ^12.0"
+    },
+    "suggest": {
+        "ext-intl": "Faster handling of non-ASCII passphrases",
+        "ext-pdo": "For PdoNonceStore"
+    },
+    "autoload": { "psr-4": { "Pteri\\": "src/" } },
+    "scripts": {
+        "test": "phpunit --bootstrap vendor/autoload.php tests/PteriTest.php"
+    }
+}

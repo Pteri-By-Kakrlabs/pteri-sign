@@ -38,7 +38,8 @@ public static class Bip39
     {
         foreach (var c in s)
         {
-            if (c > 0x7f) return s.Normalize(NormalizationForm.FormKD);
+            // The UTF-8 round trip replaces unpaired surrogates with U+FFFD, as the other SDKs do; Normalize would throw.
+            if (c > 0x7f) return Encoding.UTF8.GetString(PteriEncoding.Utf8Bytes(s)).Normalize(NormalizationForm.FormKD);
         }
         return s;
     }

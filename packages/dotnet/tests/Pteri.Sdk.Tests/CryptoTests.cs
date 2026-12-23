@@ -132,4 +132,13 @@ public class CryptoTests
         // Kept out of [InlineData]: test runners can't serialize invalid UTF-16.
         Assert.Equal("\"lone \\ud800 x \\udc00\"", PteriEncoding.JsonStringLiteral("lone \ud800 x \udc00"));
     }
+
+    [Fact]
+    public void InvalidUnicodeMatchesTheOtherSdksInsteadOfThrowing()
+    {
+        Assert.False(PteriCrypto.IsValidMnemonic("\ud800"));
+        Assert.Equal(
+            PteriCrypto.WalletFromMnemonic(Phrase, new DerivationOptions { Passphrase = "\ufffd" }).Address,
+            PteriCrypto.WalletFromMnemonic(Phrase, new DerivationOptions { Passphrase = "\ud800" }).Address);
+    }
 }

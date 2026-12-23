@@ -6,19 +6,28 @@ agents. Litecoin `signmessage` / `verifymessage` style, without a blockchain.
 - **Users own their keys.** Wallets come from a BIP39 seed phrase and are created on the user's device. No server ever sees a private key.
 - **Anyone can verify** with just an address, a message and a signature. No database, no config, no network.
 - **Replay protection.** Envelopes bind a payload to a nonce and a validity window of at most 5 minutes.
-- **SDKs for JavaScript, Flutter/Dart and .NET**, all byte-compatible: sign in a Flutter app, verify in ASP.NET or Node.
+- **SDKs for JavaScript, Python, Java/Kotlin, PHP, Flutter/Dart and .NET**, all byte-compatible: sign in a Flutter app, verify in ASP.NET or Node.
 
 | Package | Registry | What it is |
 |---|---|---|
 | [`@pteri/sdk`](packages/sdk) | npm | JavaScript/TypeScript SDK. Zero dependencies; Node, Deno, Bun, Workers, browsers. |
-| [`pteri_sdk`](packages/dart) | pub.dev | Flutter/Dart SDK. iOS, Android, web, desktop. |
-| [`Pteri.Sdk`](packages/dotnet) | NuGet | .NET SDK. .NET Standard 2.0 + .NET 8: ASP.NET Core, MAUI, Unity, .NET Framework. |
+| [`pteri-sdk`](packages/python) | PyPI (coming soon) | Python SDK. Python 3.10+ on Windows, macOS and Linux. |
+| [`pteri_sdk`](packages/dart) | pub.dev (coming soon) | Flutter/Dart SDK. iOS, Android, web, desktop. |
+| [`Pteri.Sdk`](packages/dotnet) | NuGet (coming soon) | .NET SDK. .NET Standard 2.0 + .NET 8: ASP.NET Core, MAUI, Unity, .NET Framework. |
+| [`org.pteri:pteri-sdk`](packages/java) | Maven Central (coming soon) | Java and Kotlin SDK. Java 11+. |
+| [`pteri/sdk`](packages/php) | Packagist (coming soon) | PHP SDK. PHP 8.1+: plain PHP, Laravel, Symfony, WordPress. |
 | [`@pteri/cli`](packages/cli) | npm | `pteri` command-line wallet |
 | [`@pteri/mcp`](packages/mcp) | npm | `pteri-mcp` Model Context Protocol server for AI assistants |
 | this folder | none | Verify-only HTTP API (NestJS + Swagger) |
 
-**New here?** Each guide has step-by-step setup for Windows, macOS and Linux:
-[type commands in a terminal](packages/cli/README.md) · [use it in your code](packages/sdk/README.md) · [connect an AI assistant](packages/mcp/README.md).
+**New here?** Pick what you want to do:
+
+| I want to… | Guide |
+|---|---|
+| Check that everything works, using only Docker | [TESTING.md](TESTING.md) |
+| Sign and verify by typing commands | [Command line](packages/cli/README.md) |
+| Add it to my code | [JavaScript](packages/sdk/README.md) · [Python](packages/python/README.md) · [Java / Kotlin](packages/java/README.md) · [PHP](packages/php/README.md) · [Flutter / Dart](packages/dart/README.md) · [.NET](packages/dotnet/README.md) |
+| Connect an AI assistant | [MCP server](packages/mcp/README.md) |
 
 All SDKs pass the same shared vectors in [`packages/sdk/test`](packages/sdk/test).
 
@@ -151,14 +160,14 @@ npm run mcp
 
 ## Testing
 
-```bash
-npm test               # API unit tests
-npm run test:e2e       # API over real HTTP
-npm run test:packages  # SDK, CLI and MCP (node:test)
-npm run test:all       # everything in JavaScript
-(cd packages/dart && dart pub get && dart test)        # Flutter/Dart SDK
-dotnet test packages/dotnet/Pteri.Sdk.sln              # .NET SDK
+You need only Docker. The commands are the same on Windows, macOS and Linux:
+
+```sh
+docker compose -f compose.test.yaml run --rm python   # or: javascript, java, php, dart, dotnet
+docker compose -f compose.test.yaml up                # everything
 ```
+
+[TESTING.md](TESTING.md) has the full guide, including how to run the tests without Docker.
 
 Coverage includes:
 - Official BIP39 (Trezor) and SLIP-0010 Ed25519 test vectors.
@@ -185,6 +194,9 @@ packages/
   sdk/      @pteri/sdk   isomorphic crypto core (BIP39, SLIP-0010, Ed25519, envelopes)
   cli/      @pteri/cli   pteri command-line wallet
   mcp/      @pteri/mcp   pteri-mcp MCP server
+  python/   pteri-sdk    Python SDK
+  java/     pteri-sdk    Java/Kotlin SDK
+  php/      pteri/sdk    PHP SDK
   dart/     pteri_sdk    Flutter/Dart SDK
   dotnet/   Pteri.Sdk    .NET SDK (src/ + tests/)
 src/        NestJS verify-only API (uses @pteri/sdk)
@@ -198,4 +210,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[Apache-2.0](LICENSE)
+The SDKs and client tools in `packages/` are open source under Apache-2.0. Everything else in this repository, including the verification API (`src/`) and `docs/`, is proprietary. See [LICENSE](LICENSE).

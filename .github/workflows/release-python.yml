@@ -1,0 +1,59 @@
+name: Release pteri-sdk (PyPI)
+
+# Publishes packages/python to PyPI when a tag like python-v0.1.0 is pushed.
+# Uses PyPI trusted publishing, so there is no token to store. One-time setup on
+# pypi.org -> Account -> Publishing -> Add a pending publisher (GitHub):
+#   PyPI project name: pteri-sdk
+#   Owner:             Pteri-By-Kakrlabs
+#   Repository name:   pteri-sign
+#   Workflow name:     release-python.yml
+#   Environment name:  pypi
+on:
+  push:
+    tags: ['python-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Check that the tag matches the package version
+        run: |
+          version=$(python -c "exec(open('src/pteri_sdk/_version.py').read()); print(__version__)")
+          if [ "$GITHUB_REF_NAME" != "python-v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in _version.py"
+            exit 1
+          fi
+      - run: python -m pip install build twine "pytest>=8"
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: Test the built wheel, not the source folder
+        run: |
+          python -m pip install dist/*.whl
+          python -m pytest -o pythonpath=
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: packages/python/dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

@@ -5,8 +5,8 @@ wallets, and replay-protected envelopes. Targets .NET Standard 2.0 and .NET 8,
 so it runs on ASP.NET Core, MAUI, Xamarin, Unity, .NET Framework 4.6.2+ and
 Native AOT. The only dependency is BouncyCastle (fully managed).
 
-Byte-compatible with [`@pteri/sdk`](../sdk) (JavaScript) and
-[`pteri_sdk`](../dart) (Flutter): a signature made in a Flutter or browser app
+Byte-compatible with [`@pteri/sdk`](https://www.npmjs.com/package/@pteri/sdk) (JavaScript) and
+`pteri_sdk` (Flutter): a signature made in a Flutter or browser app
 verifies in your .NET backend, and vice versa.
 
 ```bash
@@ -92,11 +92,13 @@ If the store throws, verification fails closed with `NonceStoreError`.
 
 - Non-ASCII passphrases are normalized with `string.Normalize(FormKD)`, which
   needs ICU. If your app runs with `InvariantGlobalization`, keep passphrases ASCII.
+- An envelope containing invalid Unicode (an unpaired surrogate) is rejected as
+  `MALFORMED`, because `System.Text.Json` cannot represent it. Ordinary text and emoji are fine.
 - Prefer `PteriSigner` over passing private-key strings, and dispose it when done.
 
 ## Format
 
-Same as every Pteri implementation. See [docs/SPEC.md](../../docs/SPEC.md).
+Same as every Pteri implementation. See [docs/SPEC.md](https://github.com/Pteri-By-Kakrlabs/pteri-sign/blob/main/docs/SPEC.md).
 
 ## License
 

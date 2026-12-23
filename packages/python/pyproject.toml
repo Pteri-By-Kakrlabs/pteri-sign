@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pteri-sdk"
+dynamic = ["version"]
+description = "Local-first Ed25519 message signing, verification and replay-protected envelopes for humans and AI agents. Compatible with the Pteri JavaScript, Dart and .NET SDKs."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Joseph" }]
+requires-python = ">=3.10"
+dependencies = ["cryptography>=42"]
+keywords = ["pteri", "ed25519", "signature", "sign-message", "bip39", "slip-0010", "attestation", "replay-protection", "ai-agents"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Security :: Cryptography",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/Pteri-By-Kakrlabs/pteri-sign"
+Repository = "https://github.com/Pteri-By-Kakrlabs/pteri-sign"
+Issues = "https://github.com/Pteri-By-Kakrlabs/pteri-sign/issues"
+
+[dependency-groups]
+dev = ["pytest>=8", "mypy>=1.11"]
+
+[tool.hatch.version]
+path = "src/pteri_sdk/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pteri_sdk"]
+
+# The tests read the vectors shared with the other SDKs (../sdk/test), so they
+# only run from the repository and are left out of the source distribution.
+[tool.hatch.build.targets.sdist]
+only-include = ["src", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.mypy]
+strict = true
+files = ["src"]

@@ -8,6 +8,11 @@ NOTICE OF DUAL-LICENSING SEGREGATION:
      - packages/sdk/
      - packages/cli/
      - packages/mcp/
+     - packages/python/
+     - packages/dart/
+     - packages/dotnet/
+     - packages/java/
+     - packages/php/
    are open source software licensed under the Apache License, Version 2.0 (the "Apache License").
    You may obtain a copy of the Apache License at http://www.apache.org/licenses/LICENSE-2.0 or
    in each individual package directory.

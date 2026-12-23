@@ -19,9 +19,9 @@
     <PackageTags>ed25519;signature;sign-message;verify-message;bip39;slip-0010;attestation;replay-protection;ai-agents</PackageTags>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <RepositoryUrl>https://github.com/OWNER/pteri-sign</RepositoryUrl>
+    <RepositoryUrl>https://github.com/Pteri-By-Kakrlabs/pteri-sign</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageProjectUrl>https://github.com/OWNER/pteri-sign/tree/main/packages/dotnet</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/Pteri-By-Kakrlabs/pteri-sign/tree/main/packages/dotnet</PackageProjectUrl>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <Deterministic>true</Deterministic>

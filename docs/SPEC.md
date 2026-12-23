@@ -1,7 +1,7 @@
 # Pteri signing specification, v1
 
 This document defines the byte formats used by every Pteri implementation
-(`@pteri/sdk`, `pteri_sdk` for Dart/Flutter, `Pteri.Sdk` for .NET, the CLI, the
+(`@pteri/sdk`, `pteri-sdk` for Python, `org.pteri:pteri-sdk` for Java, `pteri/sdk` for PHP, `pteri_sdk` for Dart/Flutter, `Pteri.Sdk` for .NET, the CLI, the
 MCP server, the HTTP API). An implementation in another language is compatible
 if it reproduces [`vectors.json`](../packages/sdk/test/vectors.json) and
 [`envelope-vectors.json`](../packages/sdk/test/envelope-vectors.json) exactly
