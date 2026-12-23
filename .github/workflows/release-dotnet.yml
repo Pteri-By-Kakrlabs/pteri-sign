@@ -20,4 +20,10 @@ jobs:
           dotnet-version: 8.0.x
       - run: dotnet test packages/dotnet/Pteri.Sdk.sln -c Release
       - run: dotnet pack packages/dotnet/src/Pteri.Sdk/Pteri.Sdk.csproj -c Release -o out
-      - run: dotnet nuget push "out/*.nupkg" --source https://api.nuget.org/v3/index.json --skip-duplicate
+      - name: NuGet login (OIDC to temporary API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ctoj
+      - name: NuGet push
+        run: dotnet nuget push "out/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
