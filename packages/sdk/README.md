@@ -393,7 +393,8 @@ app.post('/security/link-code', requireLogin, async (req, res) => {
 app.listen(3000);
 ```
 
-The person copies the code, opens **Apps** in the Pteri app and presses **Paste link code**.
+Show the code as a QR code, with any QR library, and add a button to copy it. On a phone, the person
+opens **Apps** in the Pteri app and presses **Scan QR code**. On a computer, they paste the code.
 They do this once. For a test on your own computer, `url` may be `http://localhost:3000/pteri`.
 
 ### Sign-in

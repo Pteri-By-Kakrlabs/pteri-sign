@@ -155,7 +155,7 @@ export class PteriApprovals {
   }
 
   /**
-   * A one-time code that links a person's app to `account`. Show it only to that person, after they
+   * A one-time code that links a person's app to `account`. Show it as a QR code, and only to that person, after they
    * signed in: whoever uses it can approve for this account.
    */
   async linkCode(account: string, options: { ttlMs?: number; replace?: boolean } = {}): Promise<string> {
@@ -172,7 +172,8 @@ export class PteriApprovals {
     const expiresAt = now + checkTtl(options.ttlMs ?? DEFAULT_LINK_TTL_MS);
     this.links.set(token, { account, replace, expiresAt });
     const signed = await this.sign({ type: LINK_TYPE, service: this.service, name: this.name, url: this.url, token, expiresAt });
-    return LINK_PREFIX + bytesToBase64url(utf8(JSON.stringify(signed)));
+    // The signature contains the address, so these two parts are everything. Short enough for a QR code.
+    return `${LINK_PREFIX}${signed.signature}.${bytesToBase64url(utf8(signed.message))}`;
   }
 
   /** Ask and wait for the answer. Act only if `answer.approved` is true. */

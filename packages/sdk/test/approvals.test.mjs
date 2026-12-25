@@ -22,9 +22,12 @@ class Phone {
       .then((envelope) => bank.receive(action, JSON.parse(JSON.stringify(envelope))));
   }
   async link(bank, code) {
-    const signed = JSON.parse(Buffer.from(code.slice('pteri-connect:'.length), 'base64url').toString());
-    assert.ok(await pteri.verifyMessage(signed.address, signed.message, signed.signature));
-    this.code = JSON.parse(signed.message);
+    assert.match(code, /^pteri-connect:[\w-]{128}\.[\w-]+$/);
+    assert.ok(code.length < 600, 'fits in a QR code that phones read easily');
+    const [signature, text] = code.slice('pteri-connect:'.length).split('.');
+    const message = Buffer.from(text, 'base64url').toString();
+    assert.ok(await pteri.verifyMessage(key.address, message, signature));
+    this.code = JSON.parse(message);
     return this.send(bank, 'devices', { type: 'pteri.device.v1', token: this.code.token, device: "Boss's phone" });
   }
   async inbox(bank) {
