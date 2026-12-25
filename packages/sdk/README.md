@@ -7,10 +7,11 @@ zero dependencies.
 - **Sign:** prove that a person, server or AI agent approved an exact piece of text.
 - **Verify:** check it anywhere, with no account, database or network request.
 - **Envelopes:** signatures that expire in 5 minutes or less and can be limited to one use.
+- **Approvals:** ask a person for a yes on their phone, and act only on their signed answer.
 
 **Contents:** [Where do I run this?](#where-do-i-run-this) · [Quick start](#quick-start) ·
 [Which function?](#which-function-do-i-need) · [Recipes](#recipes) ·
-[Protect an API](#protect-an-api-with-envelopes) · [API reference](#api-reference) ·
+[Protect an API](#protect-an-api-with-envelopes) · [Ask a person](#ask-a-person-for-a-yes) · [API reference](#api-reference) ·
 [Runtime support](#runtime-support) · [Troubleshooting](#troubleshooting) ·
 [Signature format](#signature-format)
 
@@ -111,6 +112,7 @@ changed:   false
 | Prove someone agreed to a text, with no expiry | `signer.signMessage()` and `verifyMessage()` |
 | Authorise an **action** (API call, payment, deploy) | `signEnvelope()` and `verifyEnvelope()` |
 | Accept each request only once | `verifyEnvelope()` with a `nonceStore` |
+| Ask a person before you do something important | [`approvals.ask()`](#ask-a-person-for-a-yes) |
 | Check that text looks like an address | `isAddress(text)` |
 
 ---
@@ -193,7 +195,7 @@ With a bundler such as Vite or webpack, install from npm and `import` as usual. 
 
 ```html
 <script type="module">
-  import { PteriSigner } from 'https://cdn.jsdelivr.net/npm/@pteri/sdk@0.1.2/dist/esm/index.js';
+  import { PteriSigner } from 'https://cdn.jsdelivr.net/npm/@pteri/sdk@0.2.0/dist/esm/index.js';
   const signer = await PteriSigner.generate();
   document.body.textContent = signer.address;
 </script>
@@ -338,6 +340,97 @@ On failure, `signer` is the *claimed* address or `null`. Do not trust it.
 
 ---
 
+## Ask a person for a yes
+
+Before your app or AI agent does something important, ask a person. They see the question in the
+Pteri app, unlock their device and answer. The answer is signed for that exact question.
+
+```js
+const answer = await approvals.ask({
+  to: 'boss@company.com',
+  title: 'Pay salaries for December?',
+  facts: { Amount: '₦12,400,000', Staff: '38' },
+});
+
+if (answer.approved) paySalaries();
+```
+
+> **Check `answer.approved`, not `answer`.** A denied answer is also an object, so `if (answer)` is always true.
+
+### Set it up
+
+A complete server with Express. Your service needs a key of its own, a public `https` address,
+and somewhere to remember which phone belongs to which account.
+
+```js
+import express from 'express';
+import { PteriApprovals, PteriSigner } from '@pteri/sdk';
+
+const approvals = new PteriApprovals({
+  signer: await PteriSigner.fromMnemonic(process.env.PTERI_MNEMONIC), // the same key every time
+  name: 'Ada Foods',                      // what people see
+  url: 'https://api.adafoods.example/pteri', // must reach the route below
+  devices: {
+    get: (account) => db.findDevice(account),              // { address, name } or null
+    set: (account, device) => db.saveDevice(account, device),
+  },
+});
+
+const app = express();
+app.use(express.json());
+
+// The Pteri app talks to these three: /pteri/devices, /pteri/requests and /pteri/answers
+app.post('/pteri/:action', async (req, res) => {
+  const { status, body } = await approvals.receive(req.params.action, req.body);
+  res.status(status).json(body);
+});
+
+// In your security settings. `requireLogin` is your own login check.
+app.post('/security/link-code', requireLogin, async (req, res) => {
+  res.json({ code: await approvals.linkCode(req.user.email) });
+});
+
+app.listen(3000);
+```
+
+The person copies the code, opens **Apps** in the Pteri app and presses **Paste link code**.
+They do this once. For a test on your own computer, `url` may be `http://localhost:3000/pteri`.
+
+### Sign-in
+
+The person types a number that only your sign-in screen shows, so a careless tap is not enough.
+
+```js
+const pending = await approvals.start({ to: user.email, title: 'Are you signing in?', kind: 'signin', ttlMs: 60_000 });
+showOnSignInScreen(pending.number); // never send it anywhere else
+const answer = await pending.answer;
+if (answer.reported) alertSecurity(user); // the person says that it was not them
+```
+
+Ask for a password or another check first. On its own, this is one factor.
+
+### Keep the proof
+
+`answer.proof` shows who answered, and to exactly what. Store it. You can check it years later,
+without any server:
+
+```js
+const result = await verifyApprovalProof(proof, { service: myAddress, person: bossAddress });
+if (result.valid) console.log(result.approved, result.title, result.facts);
+```
+
+If the answer reached you **through somebody else's server**, always check the proof, and compare
+`title` and `facts` with what you asked.
+
+### What to know
+
+- Whoever uses a link code can approve for that account. Show it only to that person, after they signed in.
+- The tool that does the action should do the asking. If an AI agent holds the password itself, it can skip the question.
+- Waiting questions live in the memory of one process. After a restart, ask again.
+- The app asks for new questions while it is running. It cannot be woken yet when it is closed.
+
+---
+
 ## API reference
 
 Everything is imported from `@pteri/sdk`. Functions return a Promise unless marked *sync*.
@@ -401,6 +494,44 @@ The verified `envelope` contains `v`, `payload`, `nonce`, `timestamp`, `expiresA
 **`createEnvelope(payload, options?)`**, **`canonicalizeEnvelope(envelope)`** and
 **`createNonce()`** (all *sync*) are the lower-level parts.
 
+### Approvals
+
+**`new PteriApprovals(options)`**
+
+| Option | Default | Meaning |
+|---|---|---|
+| `signer` | required | Your service's `PteriSigner`. Linked apps accept only this key. |
+| `name` | required | Your service's name, up to 60 characters |
+| `url` | required | Where the app reaches `receive()`. `https`, or `http` on this computer |
+| `service` | host of `url` | Unique ID of your service |
+| `devices` | in memory | `{ get(account), set(account, device) }`. May be async. |
+| `nonceStore` | in memory | As for `verifyEnvelope` |
+| `maxWaiting` | `5` | Most questions that one account can have waiting |
+
+| Method | Returns |
+|---|---|
+| `linkCode(account, { ttlMs?, replace? })` | One-time code, valid for 10 minutes. Pass `replace: true` to change an account's phone. |
+| `ask(options)` | The answer, when the person gives it or when time runs out |
+| `start(options)` | At once: `{ id, number, expiresAt, answer, cancel() }`, where `answer` is a Promise |
+| `receive(action, body)` | `{ status, body }` to send back to the app |
+
+| `ask` option | Default | Meaning |
+|---|---|---|
+| `to` | required | The account from `linkCode` |
+| `title` | required | The question, up to 120 characters |
+| `facts` | none | Up to 12 labels (40 characters) with text values (200) |
+| `requestedBy` | `name` | Who or what is asking |
+| `kind` | `'task'` | `'signin'` makes the person type a number |
+| `ttlMs` | 10 minutes | Time to answer, at most 24 hours |
+
+**The answer:** `{ id, approved, status, reported, proof }`. `status` is `approved`, `denied`, `expired` or `cancelled`.
+
+**Errors:** `PteriApprovalError` with `code` `NOT_LINKED`, `ALREADY_LINKED` or `TOO_MANY_WAITING`. Text that is
+too long, or that has line breaks or invisible characters, throws `TypeError` or `RangeError`.
+
+**`verifyApprovalProof(proof, { service, person })`** returns `{ valid: true, approved, title, facts, answeredAt }`
+or `{ valid: false }`. Never throws.
+
 ### Wallets and seed phrases
 
 | Function | Returns |
@@ -420,8 +551,8 @@ The `wallet…` and `generateWallet` functions return the private key as text. U
 - **Seed phrases:** `mnemonicToSeed`, `mnemonicToEntropy`, `entropyToMnemonic`, `normalizeMnemonic` *(sync)*
 - **Derivation:** `slip10DeriveEd25519`, `derivationPath` *(sync)*, `formatPath` *(sync)*
 - **Encoding** *(sync)*: `hexToBytes`, `bytesToHex`, `bytesToBase64url`, `base64urlToBytes`
-- **Constants:** `PTERI_COIN_TYPE`, `ADDRESS_PREFIX`, `MESSAGE_PREFIX`, `ENVELOPE_PREFIX`, `SIGNATURE_BYTES`, `ENVELOPE_VERSION`, `MAX_ENVELOPE_TTL_MS`, `DEFAULT_ENVELOPE_TTL_MS`, `DEFAULT_CLOCK_SKEW_MS`
-- **Types:** `Wallet`, `MnemonicWallet`, `DerivationOptions`, `MessageInput`, `ParsedSignature`, `Envelope`, `SignedEnvelope`, `CreateEnvelopeOptions`, `VerifyEnvelopeOptions`, `VerifyEnvelopeResult`, `EnvelopeErrorCode`, `NonceStore`
+- **Constants:** `DEFAULT_APPROVAL_TTL_MS`, `MAX_APPROVAL_TTL_MS`, `PTERI_COIN_TYPE`, `ADDRESS_PREFIX`, `MESSAGE_PREFIX`, `ENVELOPE_PREFIX`, `SIGNATURE_BYTES`, `ENVELOPE_VERSION`, `MAX_ENVELOPE_TTL_MS`, `DEFAULT_ENVELOPE_TTL_MS`, `DEFAULT_CLOCK_SKEW_MS`
+- **Types:** `Wallet`, `MnemonicWallet`, `DerivationOptions`, `MessageInput`, `ParsedSignature`, `Envelope`, `SignedEnvelope`, `CreateEnvelopeOptions`, `VerifyEnvelopeOptions`, `VerifyEnvelopeResult`, `EnvelopeErrorCode`, `NonceStore`, `PteriApprovalsOptions`, `AskOptions`, `ApprovalAnswer`, `ApprovalProof`, `PendingApproval`, `ApprovalErrorCode`, `DeviceStore`, `LinkedDevice`, `SignedText`, `VerifyProofResult`
 
 ---
 

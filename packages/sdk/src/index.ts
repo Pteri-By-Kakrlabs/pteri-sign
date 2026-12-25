@@ -58,4 +58,21 @@ export {
   type VerifyEnvelopeOptions,
   type VerifyEnvelopeResult,
 } from './envelope.js';
+export {
+  DEFAULT_APPROVAL_TTL_MS,
+  MAX_APPROVAL_TTL_MS,
+  PteriApprovalError,
+  PteriApprovals,
+  verifyApprovalProof,
+  type ApprovalAnswer,
+  type ApprovalErrorCode,
+  type ApprovalProof,
+  type AskOptions,
+  type DeviceStore,
+  type LinkedDevice,
+  type PendingApproval,
+  type PteriApprovalsOptions,
+  type SignedText,
+  type VerifyProofResult,
+} from './approvals.js';
 export { base64urlToBytes, bytesToBase64url, bytesToHex, hexToBytes } from './encoding.js';

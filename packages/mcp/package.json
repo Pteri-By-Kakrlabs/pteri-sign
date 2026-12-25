@@ -1,6 +1,6 @@
 {
   "name": "@pteri/mcp",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "pteri-mcp: Model Context Protocol server that lets AI agents verify and (optionally, under policy) sign Pteri messages and replay-protected envelopes.",
   "license": "Apache-2.0",
   "author": "Joseph",
@@ -30,7 +30,7 @@
     "prepublishOnly": "npm run build && npm test"
   },
   "dependencies": {
-    "@pteri/sdk": "^0.1.3"
+    "@pteri/sdk": "^0.2.0"
   },
   "keywords": [
     "pteri",

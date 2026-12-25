@@ -25,7 +25,7 @@ import {
 } from '@pteri/sdk';
 
 export const SUPPORTED_PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-export const SERVER_INFO = { name: 'pteri-sign', version: '0.1.0' };
+export const SERVER_INFO = { name: 'pteri-sign', version: '0.2.0' };
 const MAX_STRING_BYTES = 1024 * 1024;
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };

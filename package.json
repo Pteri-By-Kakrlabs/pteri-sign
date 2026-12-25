@@ -42,7 +42,7 @@
     "@nestjs/core": "^11.0.1",
     "@nestjs/platform-express": "^11.0.1",
     "@nestjs/swagger": "11.4.8",
-    "@pteri/sdk": "^0.1.1",
+    "@pteri/sdk": "^0.2.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
   },

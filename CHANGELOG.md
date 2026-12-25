@@ -26,6 +26,14 @@ All notable changes to the published packages. Versions follow [SemVer](https://
 - `packages/sdk/test/envelope-vectors.json`: envelope vectors generated independently with `node:crypto`; all SDKs test against them.
 - CI jobs for Dart (VM + Chrome) and .NET (Linux, Windows, macOS); tag-based releases to pub.dev (`dart-v*`) and NuGet (`dotnet-v*`).
 
+## npm packages 0.2.0
+
+### @pteri/sdk
+- `PteriApprovals`: ask a person for a yes through the Pteri app (`ask`, `start`, `linkCode`, `receive`), and `verifyApprovalProof` to check a stored answer. Signatures and envelopes are unchanged. JavaScript only for now.
+
+### @pteri/cli, @pteri/mcp
+- Use `@pteri/sdk` 0.2.0. No other changes.
+
 ## 0.1.0 — first public release
 
 ### @pteri/sdk
